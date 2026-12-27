@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.2.2",
-  "title": "SmartTym v1.2.2",
-  "publishedAt": "2026-12-27T16:45:12Z",
+  "tagName": "v1.3.0",
+  "title": "SmartTym v1.3.0",
+  "publishedAt": "2026-12-27T19:01:04Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 79196272,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.2.2/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.2.2",
-  "notes": "- Fixed clipped card and picker borders and redesigned Wallpaper Export preview\n- Sped up and enriched all scenic themes and added 7 new 2D themes (including Chinese Wisteria 紫藤花, Moonlit Night, Aurora Borealis, Sakura Breeze, Misty Forest, Starry Desert, and Cloudscape)\n- Upgraded festive animations to a full-screen ambient backdrop and added 除夕 · 年夜饭, 情人节 (14 Feb), and 七夕情人节 to the Chinese Festivals pack\n- Added scheduled 12:00 AM festive midnight greetings with tailored 祝福语 and fixed lunar leap-year month resolution\n- Existing v1.1.0+ users can update directly inside SmartTym (versionCode 7 > 6)."
+  "apkSizeBytes": 79270760,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.3.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.3.0",
+  "notes": "- Redesigned native Android Home Screen Widgets (4×1 Scenic Bar, 2×2 Full-Bleed Scenic Glance Card, and 4×2 Scrollable Full-Day Schedule) rendered in Google Sans & Google Sans Mono, locked to your primary timetable with automatic night rollover, Exam Week, Break, and Festive modes\n- Fixed a Configure Timetable save failure when switching presets away from School\n- Decoupled the Lunar Dates calendar toggle from Chinese Festivals, ensured lunar-based festivals always display their lunar date badge, and made 14 Feb Valentine's Day a standalone festival with language-aware notifications\n- Renamed the Wisteria scenic theme to Wisteria Bloom`n- Existing v1.1.0+ users can update directly inside SmartTym (versionCode 8 > 7)."
 }
