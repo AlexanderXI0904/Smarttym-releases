@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark" data-festive="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartTym — Offline Timetable &amp; Exam Companion for USM</title>
+  <meta
+    name="description"
+    content="Download SmartTym for Android. A refined, 100% offline timetable, exam PDF importer, and lunar calendar companion built for Universiti Sains Malaysia (USM)."
+  />
+  <meta name="theme-color" content="#0E0E10" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230E0E10'/%3E%3Cpath d='M11 13 L20 27 L29 13' fill='none' stroke='%23F4F3EF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-screen subtle festive ambient backdrop -->
+  <canvas id="festive-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand" aria-label="SmartTym home">
+          <svg class="brand-mark" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="33" height="33" rx="9" class="brand-frame" />
+            <path d="M10.5 11.5 L18 24.5 L25.5 11.5" class="brand-v" />
+          </svg>
+          <span class="brand-name">SmartTym</span>
+        </a>
+
+        <div class="topbar-controls">
+          <div class="clock-pill" id="live-clock" aria-label="Current local time">--:--</div>
+
+          <div class="segmented" role="group" aria-label="Festive backdrop preview">
+            <button type="button" class="seg-btn is-active" data-festive-btn="classic" aria-pressed="true">Classic</button>
+            <button type="button" class="seg-btn" data-festive-btn="cny" aria-pressed="false">农历新年</button>
+            <button type="button" class="seg-btn" data-festive-btn="newyear" aria-pressed="false">New Year</button>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label="Switch to light mode"
+            title="Switch to light mode"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero section">
+        <div class="hero-copy">
+          <!-- Animated Clock-to-V Launch Logo -->
+          <div class="hero-logo-row">
+            <button
+              type="button"
+              class="hero-logo-btn"
+              id="replay-v-logo"
+              aria-label="Replay SmartTym clock to V logo animation"
+              title="Click to replay launch animation"
+            >
+              <svg id="v-logo-svg" viewBox="0 0 88 88" width="76" height="76" aria-hidden="true">
+                <rect x="3" y="3" width="82" height="82" rx="22" class="vlogo-bezel" />
+                <circle cx="44" cy="44" r="30" class="vlogo-dial" />
+                <!-- Minimalist cardinal ticks -->
+                <line x1="44" y1="18" x2="44" y2="21.5" class="vlogo-tick" />
+                <line x1="44" y1="66.5" x2="44" y2="70" class="vlogo-tick" />
+                <line x1="18" y1="44" x2="21.5" y2="44" class="vlogo-tick" />
+                <line x1="66.5" y1="44" x2="70" y2="44" class="vlogo-tick" />
+                <!-- Animated hands morphing from local time to SmartTym V -->
+                <line id="v-hand-left" x1="44" y1="44" x2="44" y2="26" class="vlogo-hand vlogo-hand-hour" />
+                <line id="v-hand-right" x1="44" y1="44" x2="44" y2="20" class="vlogo-hand vlogo-hand-min" />
+                <circle id="v-pivot" cx="44" cy="44" r="2.8" class="vlogo-pivot" />
+              </svg>
+              <span class="replay-hint">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9L2.5 5.7"></path>
+                  <path d="M2.5 2.5v3.2h3.2"></path>
+                </svg>
+                <span id="v-logo-status">Replay</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="scope-badges">
+            <span class="badge badge-primary">
+              <span class="badge-dot" aria-hidden="true"></span>
+              Built for USM (Universiti Sains Malaysia)
+            </span>
+            <span class="badge badge-muted">Other Universities · Still in development</span>
+          </div>
+
+          <h1 class="hero-title">
+            Your semester,<br />
+            quietly in order.
+          </h1>
+          <p class="hero-subtitle">
+            A calm, offline-first timetable, exam PDF importer, and lunar calendar companion designed for Malaysian university life. No clutter, no sign-in, and zero ads.
+          </p>
+
+          <div class="cta-row">
+            <a
+              id="download-cta"
+              class="btn-primary"
+              href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/latest/download/SmartTym.apk"
+              rel="noopener"
+            >
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3v9.5"></path>
+                <path d="M6.2 8.9 10 12.7l3.8-3.8"></path>
+                <path d="M4 15.8h12"></path>
+              </svg>
+              <span>Download SmartTym for Android</span>
+              <span class="cta-meta" id="download-meta">v1.2.2 · 75.5 MB</span>
+            </a>
+            <a href="#install" class="btn-ghost">Install guide</a>
+          </div>
+
+          <p class="trust-bar" aria-label="App guarantees">
+            Android Only · 100% Offline · No Account · Zero Ads
+          </p>
+        </div>
+
+        <!-- Interactive Coded Phone Preview -->
+        <div class="hero-visual">
+          <div class="phone-frame" aria-label="Interactive SmartTym app preview">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <!-- Phone Status Bar -->
+              <div class="phone-statusbar">
+                <span class="phone-time" id="phone-clock">--:--</span>
+                <div class="phone-status-icons" aria-hidden="true">
+                  <span class="signal-bars"><i></i><i></i><i></i><i></i></span>
+                  <span class="battery-icon"></span>
+                </div>
+              </div>
+
+              <!-- Tab Panels -->
+              <div class="phone-body">
+                <!-- Home Tab -->
+                <div class="phone-panel is-active" data-phone-panel="home">
+                  <div class="phone-top-pills">
+                    <div class="scenic-pill" id="phone-scenic-pill" title="Active timetable scenic pill">
+                      <canvas id="phone-pill-canvas" aria-hidden="true"></canvas>
+                      <span class="scenic-pill-text">祥~</span>
+                    </div>
+                    <span class="week-pill">Sem 1 · Week 10</span>
+                  </div>
+
+                  <p class="phone-greeting">Today · Monday</p>
+                  <div class="phone-card phone-card-accent">
+                    <div class="phone-card-eyebrow">
+                      <span class="live-dot" aria-hidden="true"></span>
+                      <span>Next Class · in 18 min</span>
+                    </div>
+                    <div class="phone-card-title">CPT113 · Programming Methodology</div>
+                    <div class="phone-card-meta">10:00 – 12:00 · DK U · Lecture</div>
+                  </div>
+
+                  <div class="phone-section-label">Upcoming Deadlines</div>
+                  <div class="phone-list">
+                    <div class="phone-list-item">
+                      <div class="phone-item-dot dot-amber" aria-hidden="true"></div>
+                      <div class="phone-item-copy">
+                        <div class="phone-item-title">Lab 4 Submission</div>
+                        <div class="phone-item-sub">CPT113 · Due Tomorrow, 23:59</div>
+                      </div>
+                      <span class="phone-chip">1d</span>
+                    </div>
+                    <div class="phone-list-item">
+                      <div class="phone-item-dot dot-slate" aria-hidden="true"></div>
+                      <div class="phone-item-copy">
+                        <div class="phone-item-title">Group Slide Deck</div>
+                        <div class="phone-item-sub">CMT221 · Due Friday</div>
+                      </div>
+                      <span class="phone-chip">4d</span>
+                    </div>
+                    <div class="phone-list-item">
+                      <div class="phone-item-dot dot-jade" aria-hidden="true"></div>
+                      <div class="phone-item-copy">
+                        <div class="phone-item-title">Quiz 2 Revision</div>
+                        <div class="phone-item-sub">MAT181 · Next Monday</div>
+                      </div>
+                      <span class="phone-chip">7d</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Timetable Tab -->
+                <div class="phone-panel" data-phone-panel="timetable" hidden>
+                  <div class="phone-header-row">
+                    <span class="phone-panel-title">Timetable</span>
+                    <span class="week-pill">Mon · W10</span>
+                  </div>
+                  <div class="phone-day-strip" aria-hidden="true">
+                    <span class="is-today">M</span>
+                    <span>T</span>
+                    <span>W</span>
+                    <span>T</span>
+                    <span>F</span>
+                  </div>
+                  <div class="phone-schedule">
+                    <div class="sched-item">
+                      <span class="sched-time">08:00</span>
+                      <div class="sched-card is-cancelled">
+                        <div class="sched-top">
+                          <span class="sched-code">MAT181</span>
+                          <span class="override-badge badge-cancelled">Cancelled</span>
+                        </div>
+                        <div class="sched-sub">Calculus I · Tutorial</div>
+                      </div>
+                    </div>
+                    <div class="sched-item">
+                      <span class="sched-time">10:00</span>
+                      <div class="sched-card">
+                        <div class="sched-top">
+                          <span class="sched-code">CPT113</span>
+                          <span class="override-badge badge-online">Online</span>
+                        </div>
+                        <div class="sched-sub">Programming · Webex</div>
+                      </div>
+                    </div>
+                    <div class="sched-item">
+                      <span class="sched-time">14:00</span>
+                      <div class="sched-card">
+                        <div class="sched-top">
+                          <span class="sched-code">CST131</span>
+                          <span class="override-badge badge-moved">Moved</span>
+                        </div>
+                        <div class="sched-sub">Computer Org · DK F</div>
+                      </div>
+                    </div>
+                    <div class="sched-item">
+                      <span class="sched-time">16:00</span>
+                      <div class="sched-card">
+                        <div class="sched-top">
+                          <span class="sched-code">LSP300</span>
+                          <span class="override-badge badge-neutral">Normal</span>
+                        </div>
+                        <div class="sched-sub">Academic English · H24</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Exams Tab -->
+                <div class="phone-panel" data-phone-panel="exams" hidden>
+                  <div class="phone-header-row">
+                    <span class="phone-panel-title">Exams</span>
+                    <span class="lock-pill">
+                      <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect>
+                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path>
+                      </svg>
+                      Locked
+                    </span>
+                  </div>
+
+                  <div class="phone-exam-badge-row">
+                    <span class="angka-badge">Angka Giliran · USM/24/04812</span>
+                  </div>
+
+                  <div class="phone-card phone-exam-card">
+                    <div class="phone-exam-top">
+                      <span class="sched-code">CPT113</span>
+                      <span class="seat-chip">Seat 42</span>
+                    </div>
+                    <div class="phone-card-title">Programming Methodology</div>
+                    <div class="phone-card-meta">Thu, 11 Feb · 09:00 – 11:30</div>
+                    <div class="phone-exam-hall">Dewan Tuanku Syed Putra (Hall A)</div>
+                  </div>
+
+                  <div class="phone-card phone-exam-card">
+                    <div class="phone-exam-top">
+                      <span class="sched-code">MAT181</span>
+                      <span class="seat-chip">Seat 118</span>
+                    </div>
+                    <div class="phone-card-title">Calculus I</div>
+                    <div class="phone-card-meta">Mon, 15 Feb · 14:30 – 17:00</div>
+                    <div class="phone-exam-hall">Dewan Peperiksaan Utama</div>
+                  </div>
+
+                  <div class="phone-callout">
+                    Exam PDFs and index numbers are imported once USM releases them mid-semester.
+                  </div>
+                </div>
+
+                <!-- Calendar Tab -->
+                <div class="phone-panel" data-phone-panel="calendar" hidden>
+                  <div class="phone-header-row">
+                    <span class="phone-panel-title">December 2026</span>
+                    <span class="lunar-header-pill">农历 冬月</span>
+                  </div>
+                  <div class="cal-weekdays" aria-hidden="true">
+                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                  </div>
+                  <div class="cal-grid" id="phone-cal-grid" aria-label="December 2026 calendar with lunar dates">
+                    <!-- Populated cleanly by app.js -->
+                  </div>
+                  <div class="cal-legend">
+                    <span><i class="cal-dot dot-amber"></i> Academic</span>
+                    <span><i class="cal-dot dot-rose"></i> 农历 / Festival</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Phone Bottom Nav -->
+              <nav class="phone-nav" aria-label="Phone preview tabs">
+                <button type="button" class="phone-nav-btn is-active" data-phone-tab="home" aria-pressed="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9.2 10 3.5l7 5.7v7.1a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 16.3z"></path>
+                  </svg>
+                  <span>Home</span>
+                </button>
+                <button type="button" class="phone-nav-btn" data-phone-tab="timetable" aria-pressed="false">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="14" height="13" rx="2"></rect>
+                    <path d="M3 8.5h14M8 8.5V17"></path>
+                  </svg>
+                  <span>Timetable</span>
+                </button>
+                <button type="button" class="phone-nav-btn" data-phone-tab="exams" aria-pressed="false">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5.5 3.5h9a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15V5a1.5 1.5 0 0 1 1.5-1.5z"></path>
+                    <path d="M7.5 8h5M7.5 11.5h3.5"></path>
+                  </svg>
+                  <span>Exams</span>
+                </button>
+                <button type="button" class="phone-nav-btn" data-phone-tab="calendar" aria-pressed="false">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4.5" width="14" height="12.5" rx="2"></rect>
+                    <path d="M6.8 2.8v3M13.2 2.8v3M3 8.8h14"></path>
+                  </svg>
+                  <span>Calendar</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+          <p class="preview-caption">Interactive preview · Tap the scenic themes below to update the <code>祥~</code> pill live</p>
+        </div>
+      </section>
+
+      <!-- Interactive 2D Scenic Theme Strip -->
+      <section class="section" id="themes">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Live 2D Canvas Engine</p>
+            <h2 class="section-title">Scenic timetables, rendered live</h2>
+          </div>
+          <p class="section-note">
+            Previewing <strong>6 of 17 scenic themes</strong> included in SmartTym. Tap any card to apply it to the phone preview above.
+          </p>
+        </div>
+
+        <div class="scenic-grid" role="group" aria-label="2D scenic theme previews">
+          <button type="button" class="scenic-card is-active" data-scenic="snow-peak" aria-pressed="true">
+            <canvas class="scenic-canvas" data-canvas-theme="snow-peak" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Active</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Snow Peak</span>
+                <span class="scenic-sub">Main Semester</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="golden-sunrise" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="golden-sunrise" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Golden Sunrise</span>
+                <span class="scenic-sub">Morning Lectures</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="wisteria" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="wisteria" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Chinese Wisteria · 紫藤花</span>
+                <span class="scenic-sub">Spring Study</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="solar-system" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="solar-system" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Solar System</span>
+                <span class="scenic-sub">Orbital Rhythm</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="point-nemo" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="point-nemo" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Point Nemo</span>
+                <span class="scenic-sub">Deep Focus</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="moonlit-night" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="moonlit-night" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Moonlit Night</span>
+                <span class="scenic-sub">Late Revision</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Compact Feature Bento Grid -->
+      <section class="section" id="features">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Built With Restraint</p>
+            <h2 class="section-title">Everything a semester needs, nothing noisy</h2>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                <path d="M3 9h18M9 9v11"></path>
+              </svg>
+            </div>
+            <h3>USM Timetable &amp; Overrides</h3>
+            <p>Quick setup, multiple timetables with 2D scenic cards, and one-tap Cancelled, Moved, Online, or Extra session overrides.</p>
+          </article>
+
+          <article class="bento-card bento-card-wide">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+              </svg>
+            </div>
+            <h3>USM Exam PDF &amp; <code>Angka Giliran</code></h3>
+            <p>Auto-imports official USM exam timetable PDFs, matches your split hall via index number, locks dates safely, and tracks seat numbers.</p>
+            <p class="bento-note">
+              USM typically releases the official exam PDF and index numbers (<code>Angka Giliran</code>) around mid-semester—set up your classes on day one and import your exam PDF whenever it drops.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+              </svg>
+            </div>
+            <h3>Festive &amp; Lunar Calendar (农历)</h3>
+            <p>Optional 农历 dates (with exact 闰月 leap-month support), full-screen festive backdrops, and 12:00 AM festive greetings.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3>Offline-First &amp; Private</h3>
+            <p>All schedules, tasks, and exams stay strictly on your phone with one-tap JSON backup and restore.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+            </div>
+            <h3>Built-In Self-Updater</h3>
+            <p>Download here once—SmartTym notifies you inside the app and installs every future update automatically.</p>
+          </article>
+
+          <article class="bento-card bento-card-muted">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+            </div>
+            <h3>Other Universities (Roadmap)</h3>
+            <p>Native USM Academic Calendar and Exam PDF parsing is live today, while dedicated support for other universities is <strong>still in development</strong> (manual timetable creation works anywhere).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3-Step First-Time Android Install Guide -->
+      <section class="section" id="install">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">First-Time Setup</p>
+            <h2 class="section-title">Install in three quick steps</h2>
+          </div>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num">01</span>
+            <h3>Download the APK</h3>
+            <p>Tap <strong>Download SmartTym for Android</strong> above to download <code>SmartTym.apk</code> directly from GitHub Releases.</p>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num">02</span>
+            <h3>Allow from this source</h3>
+            <p>Open the downloaded APK and tap <strong>Allow from this source</strong> (<em>Install unknown apps</em>) for your browser.</p>
+            <p class="step-reassure">
+              If Play Protect asks to verify, tap <strong>More details → Install anyway</strong>—SmartTym is independently signed by the developer and runs 100% offline.
+            </p>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num">03</span>
+            <h3>Complete the 1-minute Setup Guide</h3>
+            <p>Open SmartTym and finish your quick setup (add your Exam PDF and <code>Angka Giliran</code> later once USM releases them mid-semester). Every future update happens automatically inside the app.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Live Changelog Card -->
+      <section class="section" id="changelog">
+        <article class="changelog-card">
+          <div class="changelog-head">
+            <div>
+              <p class="eyebrow">Latest Release</p>
+              <div class="changelog-title-row">
+                <h2 id="changelog-title">SmartTym v1.2.2</h2>
+                <span class="version-pill" id="changelog-tag">v1.2.2</span>
+              </div>
+              <p class="changelog-meta" id="changelog-date">Published 27 Dec 2026</p>
+            </div>
+            <div class="changelog-links">
+              <a
+                id="changelog-release-link"
+                class="btn-ghost btn-sm"
+                href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.2.2"
+                target="_blank"
+                rel="noopener"
+              >
+                Release page
+              </a>
+              <a
+                class="btn-ghost btn-sm"
+                href="https://github.com/AlexanderXI0904/Smarttym-releases/releases"
+                target="_blank"
+                rel="noopener"
+              >
+                All Releases
+              </a>
+            </div>
+          </div>
+
+          <div class="changelog-body" id="changelog-notes">
+            <ul>
+              <li>Loading latest release notes…</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <p class="footer-left">
+          <strong>SmartTym</strong> · Built independently for Universiti Sains Malaysia (USM) students.
+        </p>
+        <div class="footer-links">
+          <a href="https://github.com/AlexanderXI0904/Smarttym-releases/releases" target="_blank" rel="noopener">All Releases</a>
+          <a href="https://github.com/AlexanderXI0904/Smarttym-releases" target="_blank" rel="noopener">GitHub</a>
+          <span class="footer-tag" id="footer-version">v1.2.2</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+name: Sync Latest Release Metadata
+
+on:
+  release:
+    types: [published, edited, released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-latest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch latest release and write latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          RAW_JSON=$(gh release view --repo "$REPO" --json tagName,name,publishedAt,body,assets,url)
+          python3 - <<'PY' "$RAW_JSON" "$REPO"
+          import json, re, sys
+
+          raw = json.loads(sys.argv[1])
+          repo = sys.argv[2]
+
+          assets = raw.get("assets") or []
+          apk = next((a for a in assets if a.get("name") == "SmartTym.apk"), None)
+          if apk is None:
+              apk = next((a for a in assets if str(a.get("name", "")).lower().endswith(".apk")), None)
+
+          tag_name = raw.get("tagName") or ""
+          title = raw.get("name") or f"SmartTym {tag_name}".strip()
+          published_at = raw.get("publishedAt") or ""
+          apk_name = (apk or {}).get("name") or "SmartTym.apk"
+          apk_size = (apk or {}).get("size") or 0
+          download_url = (apk or {}).get("url") or f"https://github.com/{repo}/releases/latest/download/SmartTym.apk"
+          release_url = raw.get("url") or (
+              f"https://github.com/{repo}/releases/tag/{tag_name}" if tag_name else f"https://github.com/{repo}/releases/latest"
+          )
+
+          notes = raw.get("body") or ""
+          notes = notes.replace("\r\n", "\n").replace("\r", "\n")
+          # Guard against accidental vertical-tab escape before "ersionCode"
+          notes = notes.replace("\x0b", "v")
+          notes = re.sub(r"[\x00-\x08\x0c-\x1f]", "", notes).strip()
+
+          payload = {
+              "tagName": tag_name,
+              "title": title,
+              "publishedAt": published_at,
+              "apkName": apk_name,
+              "apkSizeBytes": apk_size,
+              "downloadUrl": download_url,
+              "releaseUrl": release_url,
+              "notes": notes,
+          }
+
+          with open("latest.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Commit and push if latest.json changed
+        run: |
+          if git diff --quiet latest.json; then
+            echo "latest.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          TAG_NAME=$(python3 -c 'import json; print(json.load(open("latest.json", encoding="utf-8"))["tagName"])')
+          git commit -m "chore: sync latest.json for ${TAG_NAME}"
+          git push origin main
