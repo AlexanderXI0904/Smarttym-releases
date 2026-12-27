@@ -8,7 +8,7 @@
     name="description"
     content="Download SmartTym for Android. A refined, 100% offline timetable, exam PDF importer, and lunar calendar companion built for Universiti Sains Malaysia (USM)."
   />
-  <meta name="theme-color" content="#0E0E10" />
+  <meta name="theme-color" content="#121212" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -18,7 +18,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230E0E10'/%3E%3Cpath d='M11 13 L20 27 L29 13' fill='none' stroke='%23F4F3EF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121212'/%3E%3Cg fill='%23FFFFFF'%3E%3Cpolygon points='15.65,21.22 15.27,21.82 39.89,37.41 40.91,35.78'/%3E%3Cpolygon points='57.41,16.92 57.08,16.34 23.43,35.77 24.34,37.35'/%3E%3Ccircle cx='32' cy='32' r='2.65'/%3E%3C/g%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -31,9 +31,12 @@
     <header class="topbar">
       <div class="topbar-inner">
         <a href="#top" class="brand" aria-label="SmartTym home">
-          <svg class="brand-mark" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-            <rect x="1.5" y="1.5" width="33" height="33" rx="9" class="brand-frame" />
-            <path d="M10.5 11.5 L18 24.5 L25.5 11.5" class="brand-v" />
+          <svg class="brand-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+            <g fill="currentColor">
+              <polygon points="15.65,21.22 15.27,21.82 39.89,37.41 40.91,35.78" />
+              <polygon points="57.41,16.92 57.08,16.34 23.43,35.77 24.34,37.35" />
+              <circle cx="32" cy="32" r="2.65" />
+            </g>
           </svg>
           <span class="brand-name">SmartTym</span>
         </a>
@@ -70,27 +73,19 @@
       <!-- Hero Section -->
       <section class="hero section">
         <div class="hero-copy">
-          <!-- Animated Clock-to-V Launch Logo -->
+          <!-- Animated Frameless Clock-Hands Launch Logo -->
           <div class="hero-logo-row">
             <button
               type="button"
               class="hero-logo-btn"
               id="replay-v-logo"
-              aria-label="Replay SmartTym clock to V logo animation"
+              aria-label="Replay SmartTym clock-hand logo animation"
               title="Click to replay launch animation"
             >
-              <svg id="v-logo-svg" viewBox="0 0 88 88" width="76" height="76" aria-hidden="true">
-                <rect x="3" y="3" width="82" height="82" rx="22" class="vlogo-bezel" />
-                <circle cx="44" cy="44" r="30" class="vlogo-dial" />
-                <!-- Minimalist cardinal ticks -->
-                <line x1="44" y1="18" x2="44" y2="21.5" class="vlogo-tick" />
-                <line x1="44" y1="66.5" x2="44" y2="70" class="vlogo-tick" />
-                <line x1="18" y1="44" x2="21.5" y2="44" class="vlogo-tick" />
-                <line x1="66.5" y1="44" x2="70" y2="44" class="vlogo-tick" />
-                <!-- Animated hands morphing from local time to SmartTym V -->
-                <line id="v-hand-left" x1="44" y1="44" x2="44" y2="26" class="vlogo-hand vlogo-hand-hour" />
-                <line id="v-hand-right" x1="44" y1="44" x2="44" y2="20" class="vlogo-hand vlogo-hand-min" />
-                <circle id="v-pivot" cx="44" cy="44" r="2.8" class="vlogo-pivot" />
+              <svg id="v-logo-svg" viewBox="0 0 88 88" width="84" height="84" aria-hidden="true">
+                <polygon id="v-hand-left" points="44,44 44,44 44,44 44,44" class="vlogo-hand" />
+                <polygon id="v-hand-right" points="44,44 44,44 44,44 44,44" class="vlogo-hand" />
+                <circle id="v-pivot" cx="44" cy="44" r="3.64" class="vlogo-pivot" />
               </svg>
               <span class="replay-hint">
                 <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -159,15 +154,31 @@
               <div class="phone-body">
                 <!-- Home Tab -->
                 <div class="phone-panel is-active" data-phone-panel="home">
+                  <div class="phone-home-header">
+                    <div class="phone-home-brand">
+                      <svg class="phone-mini-logo" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
+                        <g fill="currentColor">
+                          <polygon points="15.65,21.22 15.27,21.82 39.89,37.41 40.91,35.78" />
+                          <polygon points="57.41,16.92 57.08,16.34 23.43,35.77 24.34,37.35" />
+                          <circle cx="32" cy="32" r="2.65" />
+                        </g>
+                      </svg>
+                      <div>
+                        <div class="phone-greeting-title">Good morning</div>
+                        <div class="phone-greeting-date">Monday, 28 Dec</div>
+                      </div>
+                    </div>
+                    <span class="phone-live-pill" id="phone-header-clock">• --:--</span>
+                  </div>
+
                   <div class="phone-top-pills">
                     <div class="scenic-pill" id="phone-scenic-pill" title="Active timetable scenic pill">
                       <canvas id="phone-pill-canvas" aria-hidden="true"></canvas>
-                      <span class="scenic-pill-text">祥~</span>
+                      <span class="scenic-pill-text">My Timetable</span>
                     </div>
                     <span class="week-pill">Sem 1 · Week 10</span>
                   </div>
 
-                  <p class="phone-greeting">Today · Monday</p>
                   <div class="phone-card phone-card-accent">
                     <div class="phone-card-eyebrow">
                       <span class="live-dot" aria-hidden="true"></span>
@@ -175,6 +186,21 @@
                     </div>
                     <div class="phone-card-title">CPT113 · Programming Methodology</div>
                     <div class="phone-card-meta">10:00 – 12:00 · DK U · Lecture</div>
+                  </div>
+
+                  <div class="phone-stats-row" aria-label="Weekly workload summary">
+                    <div class="phone-stat-card">
+                      <span class="phone-stat-value">4</span>
+                      <span class="phone-stat-label">Today</span>
+                    </div>
+                    <div class="phone-stat-card">
+                      <span class="phone-stat-value">14</span>
+                      <span class="phone-stat-label">Weekly Classes</span>
+                    </div>
+                    <div class="phone-stat-card">
+                      <span class="phone-stat-value">20h</span>
+                      <span class="phone-stat-label">Contact Hours</span>
+                    </div>
                   </div>
 
                   <div class="phone-section-label">Upcoming Deadlines</div>
@@ -194,14 +220,6 @@
                         <div class="phone-item-sub">CMT221 · Due Friday</div>
                       </div>
                       <span class="phone-chip">4d</span>
-                    </div>
-                    <div class="phone-list-item">
-                      <div class="phone-item-dot dot-jade" aria-hidden="true"></div>
-                      <div class="phone-item-copy">
-                        <div class="phone-item-title">Quiz 2 Revision</div>
-                        <div class="phone-item-sub">MAT181 · Next Monday</div>
-                      </div>
-                      <span class="phone-chip">7d</span>
                     </div>
                   </div>
                 </div>
@@ -277,7 +295,7 @@
                   </div>
 
                   <div class="phone-exam-badge-row">
-                    <span class="angka-badge">Angka Giliran · USM/24/04812</span>
+                    <span class="angka-badge">Angka Giliran · 70412</span>
                   </div>
 
                   <div class="phone-card phone-exam-card">
@@ -356,7 +374,7 @@
               </nav>
             </div>
           </div>
-          <p class="preview-caption">Interactive preview · Tap the scenic themes below to update the <code>祥~</code> pill live</p>
+          <p class="preview-caption">Interactive preview · Tap the scenic themes below to update the <code>My Timetable</code> pill live</p>
         </div>
       </section>
 
@@ -400,7 +418,7 @@
             <div class="scenic-overlay">
               <div class="scenic-pill-mini">Preview</div>
               <div class="scenic-meta">
-                <span class="scenic-name">Chinese Wisteria · 紫藤花</span>
+                <span class="scenic-name">Wisteria Bloom</span>
                 <span class="scenic-sub">Spring Study</span>
               </div>
             </div>

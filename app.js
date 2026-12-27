@@ -26,7 +26,7 @@
       themeToggle.setAttribute("title", nextLabel);
     }
     if (metaTheme) {
-      metaTheme.setAttribute("content", valid === "dark" ? "#0E0E10" : "#F7F6F2");
+      metaTheme.setAttribute("content", valid === "dark" ? "#121212" : "#F8F9FA");
     }
   }
 
@@ -47,6 +47,7 @@
   /* ---------------- Live Local Clock (HH:mm) ---------------- */
   const liveClockEl = document.getElementById("live-clock");
   const phoneClockEl = document.getElementById("phone-clock");
+  const phoneHeaderClockEl = document.getElementById("phone-header-clock");
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -57,11 +58,12 @@
     const text = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     if (liveClockEl) liveClockEl.textContent = text;
     if (phoneClockEl) phoneClockEl.textContent = text;
+    if (phoneHeaderClockEl) phoneHeaderClockEl.textContent = `• ${text}`;
   }
   updateClock();
   setInterval(updateClock, 15000);
 
-  /* ---------------- Signature Launch V-Logo Animation (Clock Hands -> V) ---------------- */
+  /* ---------------- Exact SmartTymLogoMark Animation (Local Time -> Resting Mark) ---------------- */
   const handLeft = document.getElementById("v-hand-left");
   const handRight = document.getElementById("v-hand-right");
   const vPivot = document.getElementById("v-pivot");
@@ -71,38 +73,70 @@
   let vAnimFrame = null;
   let vPauseTimer = null;
 
-  function setLine(el, x1, y1, x2, y2) {
-    if (!el) return;
-    el.setAttribute("x1", x1.toFixed(2));
-    el.setAttribute("y1", y1.toFixed(2));
-    el.setAttribute("x2", x2.toFixed(2));
-    el.setAttribute("y2", y2.toFixed(2));
+  // Exact constants from lib/widgets/smarttym_logo_mark.dart
+  const LOGO_VIEW_SIZE = 88;
+  const LOGO_CENTER = LOGO_VIEW_SIZE / 2;
+  const LOGO_SCALE = 1.15;
+  const DEFAULT_HOUR_ANGLE = (-147.8 * Math.PI) / 180.0;
+  const DEFAULT_MINUTE_ANGLE = (-30.0 * Math.PI) / 180.0;
+
+  function shortestAngleDelta(from, to) {
+    let delta = (to - from) % (2 * Math.PI);
+    if (delta > Math.PI) delta -= 2 * Math.PI;
+    if (delta < -Math.PI) delta += 2 * Math.PI;
+    return delta;
   }
 
-  function polar(cx, cy, radius, degFrom12) {
-    const rad = ((degFrom12 - 90) * Math.PI) / 180;
-    return { x: cx + Math.cos(rad) * radius, y: cy + Math.sin(rad) * radius };
+  function taperedHandPoints(angleRad, headLength, tailLength, halfWidthHead, halfWidthTail) {
+    const ux = Math.cos(angleRad);
+    const uy = Math.sin(angleRad);
+    const px = -uy;
+    const py = ux;
+
+    const hx = LOGO_CENTER + headLength * ux;
+    const hy = LOGO_CENTER + headLength * uy;
+    const tx = LOGO_CENTER - tailLength * ux;
+    const ty = LOGO_CENTER - tailLength * uy;
+
+    return [
+      `${(hx + halfWidthHead * px).toFixed(2)},${(hy + halfWidthHead * py).toFixed(2)}`,
+      `${(hx - halfWidthHead * px).toFixed(2)},${(hy - halfWidthHead * py).toFixed(2)}`,
+      `${(tx - halfWidthTail * px).toFixed(2)},${(ty - halfWidthTail * py).toFixed(2)}`,
+      `${(tx + halfWidthTail * px).toFixed(2)},${(ty + halfWidthTail * py).toFixed(2)}`
+    ].join(" ");
+  }
+
+  function renderLogoAngles(hourAngle, minuteAngle) {
+    const s = LOGO_VIEW_SIZE;
+    const hourPts = taperedHandPoints(
+      hourAngle,
+      0.265 * LOGO_SCALE * s,
+      0.129 * LOGO_SCALE * s,
+      Math.max(0.0048 * LOGO_SCALE * s, 0.40),
+      Math.max(0.0124 * LOGO_SCALE * s, 1.05)
+    );
+    const minPts = taperedHandPoints(
+      minuteAngle,
+      0.399 * LOGO_SCALE * s,
+      0.130 * LOGO_SCALE * s,
+      Math.max(0.0046 * LOGO_SCALE * s, 0.38),
+      Math.max(0.0124 * LOGO_SCALE * s, 1.05)
+    );
+    if (handLeft) handLeft.setAttribute("points", hourPts);
+    if (handRight) handRight.setAttribute("points", minPts);
+    if (vPivot) {
+      vPivot.setAttribute("cx", String(LOGO_CENTER));
+      vPivot.setAttribute("cy", String(LOGO_CENTER));
+      vPivot.setAttribute("r", Math.max(0.036 * LOGO_SCALE * s, 1.75).toFixed(2));
+    }
   }
 
   function easeInOutCubic(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
-
-  // Resting SmartTym V-logo coordinates inside 88x88 viewBox
-  const V_LEFT = { x1: 44, y1: 60, x2: 26, y2: 28 };
-  const V_RIGHT = { x1: 44, y1: 60, x2: 62, y2: 28 };
-
   function renderRestingV() {
-    setLine(handLeft, V_LEFT.x1, V_LEFT.y1, V_LEFT.x2, V_LEFT.y2);
-    setLine(handRight, V_RIGHT.x1, V_RIGHT.y1, V_RIGHT.x2, V_RIGHT.y2);
-    if (vPivot) {
-      vPivot.setAttribute("cx", "44");
-      vPivot.setAttribute("cy", "60");
-    }
+    renderLogoAngles(DEFAULT_HOUR_ANGLE, DEFAULT_MINUTE_ANGLE);
     if (vStatus) vStatus.textContent = "Replay";
   }
 
@@ -116,50 +150,24 @@
     }
 
     const now = new Date();
-    const hours = now.getHours() % 12;
-    const minutes = now.getMinutes();
-    const hourDeg = hours * 30 + minutes * 0.5;
-    const minDeg = minutes * 6;
+    const minuteValue = now.getMinutes() + now.getSeconds() / 60.0 + now.getMilliseconds() / 60000.0;
+    const hourValue = (now.getHours() % 12) + minuteValue / 60.0;
+    const startHourAngle = -Math.PI / 2 + (hourValue / 12.0) * 2 * Math.PI;
+    const startMinuteAngle = -Math.PI / 2 + (minuteValue / 60.0) * 2 * Math.PI;
+    const hourDelta = shortestAngleDelta(startHourAngle, DEFAULT_HOUR_ANGLE);
+    const minuteDelta = shortestAngleDelta(startMinuteAngle, DEFAULT_MINUTE_ANGLE);
 
-    const hourTip = polar(44, 44, 17, hourDeg);
-    const minTip = polar(44, 44, 24, minDeg);
-
-    const startLeft = { x1: 44, y1: 44, x2: hourTip.x, y2: hourTip.y };
-    const startRight = { x1: 44, y1: 44, x2: minTip.x, y2: minTip.y };
-
-    setLine(handLeft, startLeft.x1, startLeft.y1, startLeft.x2, startLeft.y2);
-    setLine(handRight, startRight.x1, startRight.y1, startRight.x2, startRight.y2);
-    if (vPivot) {
-      vPivot.setAttribute("cx", "44");
-      vPivot.setAttribute("cy", "44");
-    }
-    if (vStatus) vStatus.textContent = `${pad2(now.getHours())}:${pad2(minutes)}`;
+    renderLogoAngles(startHourAngle, startMinuteAngle);
+    if (vStatus) vStatus.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
     vPauseTimer = setTimeout(() => {
       const startTime = performance.now();
-      const duration = 760;
+      const duration = 750;
 
       function tick(ts) {
         const raw = Math.min(1, (ts - startTime) / duration);
         const t = easeInOutCubic(raw);
-
-        setLine(
-          handLeft,
-          lerp(startLeft.x1, V_LEFT.x1, t),
-          lerp(startLeft.y1, V_LEFT.y1, t),
-          lerp(startLeft.x2, V_LEFT.x2, t),
-          lerp(startLeft.y2, V_LEFT.y2, t)
-        );
-        setLine(
-          handRight,
-          lerp(startRight.x1, V_RIGHT.x1, t),
-          lerp(startRight.y1, V_RIGHT.y1, t),
-          lerp(startRight.x2, V_RIGHT.x2, t),
-          lerp(startRight.y2, V_RIGHT.y2, t)
-        );
-        if (vPivot) {
-          vPivot.setAttribute("cy", lerp(44, 60, t).toFixed(2));
-        }
+        renderLogoAngles(startHourAngle + hourDelta * t, startMinuteAngle + minuteDelta * t);
 
         if (raw < 1) {
           vAnimFrame = requestAnimationFrame(tick);
@@ -168,7 +176,7 @@
         }
       }
       vAnimFrame = requestAnimationFrame(tick);
-    }, 520);
+    }, 550);
   }
 
   playVLogoAnimation();
@@ -244,313 +252,331 @@
   let activeScenic = "snow-peak";
 
   function drawSnowPeak(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
+    const p = (t / 6) % 1;
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#102138");
-    sky.addColorStop(0.55, "#2b4d73");
-    sky.addColorStop(1, "#a7c4db");
+    sky.addColorStop(0, "#16243b");
+    sky.addColorStop(0.5, "#284366");
+    sky.addColorStop(1, "#4f6f94");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle stars
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    for (let i = 0; i < 18; i++) {
-      const sx = ((i * 73) % 100) / 100 * w;
-      const sy = ((i * 37) % 42) / 100 * h;
-      const r = (i % 3 === 0 ? 1.2 : 0.7) * (0.7 + 0.3 * Math.sin(t * 2 + i));
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // Alpine twilight moon
+    const moonX = w * 0.8;
+    const moonY = h * 0.26;
+    const moonR = Math.min(h * 0.13, 10);
+    ctx.fillStyle = "rgba(226, 238, 255, 0.10)";
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(241, 245, 249, 0.78)";
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Distant ridge
-    ctx.fillStyle = "#52708f";
+    // Far ridge
+    ctx.fillStyle = "rgba(30, 50, 77, 0.72)";
     ctx.beginPath();
     ctx.moveTo(0, h);
-    ctx.lineTo(0, h * 0.68);
-    ctx.lineTo(w * 0.24, h * 0.42);
-    ctx.lineTo(w * 0.48, h * 0.62);
-    ctx.lineTo(w * 0.74, h * 0.34);
+    ctx.lineTo(0, h * 0.74);
+    ctx.lineTo(w * 0.26, h * 0.56);
+    ctx.lineTo(w * 0.44, h * 0.72);
+    ctx.lineTo(w * 0.64, h * 0.44);
+    ctx.lineTo(w * 0.82, h * 0.64);
+    ctx.lineTo(w * 0.94, h * 0.48);
     ctx.lineTo(w, h * 0.6);
     ctx.lineTo(w, h);
     ctx.closePath();
     ctx.fill();
 
-    // Snow caps
-    ctx.fillStyle = "rgba(244, 248, 252, 0.85)";
+    // Foreground sharp alpine peak
+    ctx.fillStyle = "#132236";
     ctx.beginPath();
-    ctx.moveTo(w * 0.74, h * 0.34);
-    ctx.lineTo(w * 0.65, h * 0.47);
-    ctx.lineTo(w * 0.71, h * 0.44);
-    ctx.lineTo(w * 0.76, h * 0.49);
-    ctx.lineTo(w * 0.83, h * 0.43);
+    ctx.moveTo(w * 0.34, h);
+    ctx.lineTo(w * 0.68, h * 0.30);
+    ctx.lineTo(w * 0.84, h * 0.62);
+    ctx.lineTo(w * 0.95, h * 0.42);
+    ctx.lineTo(w + 8, h);
     ctx.closePath();
     ctx.fill();
 
-    // Foreground peak
-    ctx.fillStyle = "#1c2d42";
+    // Crisp snow cap
+    ctx.fillStyle = "rgba(241, 245, 249, 0.90)";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.68, h * 0.30);
+    ctx.lineTo(w * 0.75, h * 0.44);
+    ctx.lineTo(w * 0.70, h * 0.41);
+    ctx.lineTo(w * 0.67, h * 0.46);
+    ctx.lineTo(w * 0.63, h * 0.42);
+    ctx.lineTo(w * 0.59, h * 0.48);
+    ctx.closePath();
+    ctx.fill();
+
+    // Left slope
+    ctx.fillStyle = "rgba(15, 28, 46, 0.85)";
     ctx.beginPath();
     ctx.moveTo(0, h);
-    ctx.lineTo(w * 0.16, h * 0.64);
-    ctx.lineTo(w * 0.42, h * 0.84);
-    ctx.lineTo(w * 0.64, h * 0.56);
-    ctx.lineTo(w, h * 0.82);
-    ctx.lineTo(w, h);
+    ctx.lineTo(0, h * 0.78);
+    ctx.lineTo(w * 0.20, h * 0.66);
+    ctx.lineTo(w * 0.48, h * 0.88);
+    ctx.lineTo(w * 0.60, h);
     ctx.closePath();
     ctx.fill();
 
-    // Falling snow
-    ctx.fillStyle = "rgba(255,255,255,0.82)";
-    for (let i = 0; i < 24; i++) {
-      const fx = (((i * 47.3 + t * (10 + (i % 5) * 4) + Math.sin(t + i) * 6) % w) + w) % w;
-      const fy = ((i * 29.1 + t * (18 + (i % 4) * 6)) % h);
+    // Brisk falling snow (6s loop)
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    for (let i = 0; i < 14; i++) {
+      const speed = i % 2 === 0 ? 1 : 2;
+      const fx = (((i * 0.19) + Math.sin(tau + i * 1.1) * 0.03) % 1 + 1) % 1 * w;
+      const fy = (((i * 0.27) + p * speed) % 1) * (h + 8) - 4;
       ctx.beginPath();
-      ctx.arc(fx, fy, (i % 3) * 0.65 + 0.8, 0, Math.PI * 2);
+      ctx.arc(fx, fy, 1.1 + (i % 3) * 0.55, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   function drawGoldenSunrise(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#2c1e3f");
-    sky.addColorStop(0.45, "#a44b48");
-    sky.addColorStop(0.8, "#e69f55");
-    sky.addColorStop(1, "#f7d486");
+    sky.addColorStop(0, "#281f3d");
+    sky.addColorStop(0.52, "#7b4350");
+    sky.addColorStop(1, "#ce8449");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Sun glow
-    const sunX = w * 0.52;
-    const sunY = h * (0.62 - Math.sin(t * 0.4) * 0.025);
-    const glow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, h * 0.65);
-    glow.addColorStop(0, "rgba(255, 244, 200, 0.95)");
-    glow.addColorStop(0.28, "rgba(255, 202, 118, 0.52)");
-    glow.addColorStop(1, "rgba(255, 160, 90, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
+    const sunDrift = Math.sin(tau) * 3.5;
+    const sunX = w * 0.78;
+    const sunY = h * 0.62 - sunDrift;
+    const sunR = Math.min(h * 0.22, 18);
 
-    ctx.fillStyle = "#fff1c6";
+    ctx.fillStyle = "rgba(253, 230, 138, 0.14)";
     ctx.beginPath();
-    ctx.arc(sunX, sunY, Math.min(w, h) * 0.16, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, sunR * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(252, 211, 77, 0.22)";
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(254, 243, 199, 0.92)";
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rolling warm ridges
-    ctx.fillStyle = "rgba(86, 40, 48, 0.72)";
+    // Layered horizon ridges
+    ctx.fillStyle = "rgba(93, 50, 68, 0.78)";
     ctx.beginPath();
     ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 12) {
-      ctx.lineTo(x, h * 0.68 + Math.sin(x * 0.02 + 0.5) * h * 0.06);
-    }
+    ctx.lineTo(0, h * 0.68);
+    ctx.quadraticCurveTo(w * 0.28, h * 0.56, w * 0.56, h * 0.70);
+    ctx.quadraticCurveTo(w * 0.78, h * 0.62, w, h * 0.72);
     ctx.lineTo(w, h);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#2b1622";
+    ctx.fillStyle = "rgba(45, 27, 45, 0.92)";
     ctx.beginPath();
     ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 12) {
-      ctx.lineTo(x, h * 0.8 + Math.cos(x * 0.024) * h * 0.05);
-    }
+    ctx.lineTo(0, h * 0.80);
+    ctx.quadraticCurveTo(w * 0.34, h * 0.70, w * 0.66, h * 0.82);
+    ctx.quadraticCurveTo(w * 0.86, h * 0.74, w, h * 0.80);
     ctx.lineTo(w, h);
     ctx.closePath();
     ctx.fill();
   }
 
   function drawWisteria(ctx, w, h, t) {
-    const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#1d1431");
-    bg.addColorStop(0.5, "#3d2a5c");
-    bg.addColorStop(1, "#7c5f9b");
+    const tau = (t / 6) * 2 * Math.PI;
+    const p = (t / 6) % 1;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#1f1633");
+    bg.addColorStop(0.56, "#3b2458");
+    bg.addColorStop(1, "#6b468e");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Soft lavender bokeh
-    const glow = ctx.createRadialGradient(w * 0.3, h * 0.2, 4, w * 0.3, h * 0.2, w * 0.7);
-    glow.addColorStop(0, "rgba(232, 198, 255, 0.28)");
-    glow.addColorStop(1, "rgba(232, 198, 255, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
+    // Dark-wood trellis beam
+    const beamH = 5.5;
+    ctx.fillStyle = "#23161f";
+    ctx.fillRect(0, 0, w, beamH);
 
-    // Hanging wisteria clusters (紫藤花)
-    const strands = Math.max(6, Math.floor(w / 26));
-    for (let i = 0; i < strands; i++) {
-      const bx = (i + 0.5) * (w / strands);
-      const sway = Math.sin(t * 1.1 + i * 0.9) * 5;
-      const len = h * (0.34 + ((i * 37) % 10) * 0.042);
+    // Cascading lavender & deep-violet racemes
+    const violetPalette = ["#5b21b6", "#7c3aed", "#a78bfa", "#ddd6fe", "#f3e8ff"];
+    const racemeCount = 7;
+    for (let i = 0; i < racemeCount; i++) {
+      const anchorX = w * (0.48 + (i / (racemeCount - 1)) * 0.50);
+      const sway = Math.sin(tau + i * 0.85) * 5.5;
+      const length = h * (0.42 + ((i * 3) % 4) * 0.12);
+      const steps = 8;
+      ctx.strokeStyle = "rgba(76, 29, 149, 0.55)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(anchorX, beamH);
+      ctx.lineTo(anchorX + sway, beamH + length);
+      ctx.stroke();
 
-      for (let y = 0; y < len; y += 8) {
-        const ratio = y / len;
-        const r = Math.max(1.8, (1 - ratio * 0.65) * 5.2);
-        const px = bx + sway * ratio;
-        ctx.fillStyle = ratio < 0.4
-          ? "rgba(189, 148, 232, 0.85)"
-          : ratio < 0.75
-            ? "rgba(221, 186, 248, 0.8)"
-            : "rgba(248, 230, 255, 0.72)";
+      for (let j = 0; j < steps; j++) {
+        const ratio = j / (steps - 1);
+        const cx = anchorX + sway * ratio * ratio;
+        const cy = beamH + 3 + ratio * length;
+        const spread = (1.0 - ratio * 0.68) * 5.6;
+        const r = (1.0 - ratio * 0.42) * 4.1;
+        const colorIdx = Math.round(ratio * (violetPalette.length - 1));
+        ctx.fillStyle = violetPalette[colorIdx];
         ctx.beginPath();
-        ctx.arc(px + (y % 16 === 0 ? -2.2 : 2.2), y, r, 0, Math.PI * 2);
+        ctx.arc(cx - spread * 0.45, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx + spread * 0.45, cy, r * 0.92, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Drifting petals
-    ctx.fillStyle = "rgba(246, 224, 255, 0.78)";
-    for (let i = 0; i < 14; i++) {
-      const px = (((i * 61.7 + t * (16 + (i % 4) * 5)) % (w + 20)) - 10);
-      const py = ((i * 23.3 + t * 14 + Math.sin(t * 2 + i) * 6) % h);
+    // Drifting violet petals
+    ctx.fillStyle = "rgba(233, 213, 255, 0.76)";
+    for (let i = 0; i < 8; i++) {
+      const px = (((i * 0.21) + Math.sin(tau + i) * 0.06 + (1 - p)) % 1 + 1) % 1 * w;
+      const py = (((i * 0.29) + p) % 1) * (h + 6) - 3;
       ctx.save();
       ctx.translate(px, py);
-      ctx.rotate(t + i);
+      ctx.rotate(tau + i);
       ctx.beginPath();
-      ctx.ellipse(0, 0, 2.8, 1.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 2.6, 1.4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
   }
 
   function drawSolarSystem(ctx, w, h, t) {
-    const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 6, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-    bg.addColorStop(0, "#1c1a30");
-    bg.addColorStop(0.55, "#0d0f1c");
-    bg.addColorStop(1, "#07080f");
+    const tau = (t / 18) * 2 * Math.PI;
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#0e131f");
+    bg.addColorStop(0.5, "#182032");
+    bg.addColorStop(1, "#222a40");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Stars
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    for (let i = 0; i < 24; i++) {
-      ctx.fillRect(((i * 83) % 100) / 100 * w, ((i * 41) % 100) / 100 * h, 1.3, 1.3);
-    }
-
-    const cx = w * 0.5;
+    const cx = w * 0.8;
     const cy = h * 0.5;
-    const unit = Math.min(w, h);
+    const baseR = Math.min(h * 0.38, 32);
+    const radii = [baseR * 0.65, baseR * 1.15, baseR * 1.72];
+    const speeds = [3, 2, 1];
+    const dotColors = ["#93c5fd", "#fdba74", "#fcd34d"];
+    const dotRadii = [2.6, 3.2, 3.0];
 
-    // Orbit rings
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-    ctx.lineWidth = 1;
-    const orbits = [
-      { rx: unit * 0.28, ry: unit * 0.14, speed: 0.9, size: 3.4, color: "#7cc4f5" },
-      { rx: unit * 0.44, ry: unit * 0.22, speed: 0.55, size: 4.5, color: "#e5a967" },
-      { rx: unit * 0.62, ry: unit * 0.3, speed: 0.34, size: 3.2, color: "#a59cf0" }
-    ];
-
-    orbits.forEach((o, idx) => {
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 0.9;
+    radii.forEach((r, i) => {
       ctx.beginPath();
-      ctx.ellipse(cx, cy, o.rx, o.ry, 0, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      const angle = t * o.speed + idx * 2.1;
-      const px = cx + Math.cos(angle) * o.rx;
-      const py = cy + Math.sin(angle) * o.ry;
-      ctx.fillStyle = o.color;
+      const angle = tau * speeds[i] + i * 2.1;
+      const dx = cx + Math.cos(angle) * r;
+      const dy = cy + Math.sin(angle) * r;
+      ctx.fillStyle = dotColors[i];
       ctx.beginPath();
-      ctx.arc(px, py, o.size, 0, Math.PI * 2);
+      ctx.arc(dx, dy, dotRadii[i], 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Sun core
-    const sunGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, unit * 0.22);
-    sunGlow.addColorStop(0, "#fff2bd");
-    sunGlow.addColorStop(0.4, "rgba(244, 179, 82, 0.7)");
-    sunGlow.addColorStop(1, "rgba(244, 179, 82, 0)");
-    ctx.fillStyle = sunGlow;
+    // Central sun dot
+    ctx.fillStyle = "rgba(251, 191, 36, 0.24)";
     ctx.beginPath();
-    ctx.arc(cx, cy, unit * 0.22, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
   function drawPointNemo(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
     const sea = ctx.createLinearGradient(0, 0, 0, h);
-    sea.addColorStop(0, "#0b1a24");
-    sea.addColorStop(0.48, "#113347");
-    sea.addColorStop(1, "#081822");
+    sea.addColorStop(0, "#060b18");
+    sea.addColorStop(0.56, "#0b1830");
+    sea.addColorStop(1, "#102a43");
     ctx.fillStyle = sea;
     ctx.fillRect(0, 0, w, h);
 
-    // Horizon shimmer
-    const horizon = h * 0.48;
-    const moon = ctx.createRadialGradient(w * 0.68, h * 0.24, 2, w * 0.68, h * 0.24, h * 0.36);
-    moon.addColorStop(0, "rgba(180, 232, 238, 0.9)");
-    moon.addColorStop(0.35, "rgba(104, 192, 206, 0.22)");
-    moon.addColorStop(1, "rgba(104, 192, 206, 0)");
-    ctx.fillStyle = moon;
-    ctx.fillRect(0, 0, w, horizon + 10);
+    const horizonY = h * 0.62;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
 
-    // Layered ocean waves
-    const layers = [
-      { y: horizon, amp: 3.5, speed: 1.0, freq: 0.025, color: "rgba(38, 98, 122, 0.75)" },
-      { y: h * 0.62, amp: 5.5, speed: -1.4, freq: 0.032, color: "rgba(22, 70, 92, 0.85)" },
-      { y: h * 0.78, amp: 7, speed: 1.8, freq: 0.028, color: "rgba(11, 40, 56, 0.96)" }
-    ];
+    // Deep Pacific swell
+    ctx.fillStyle = "#071324";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let s = 0; s <= 16; s++) {
+      const ratio = s / 16;
+      const x = ratio * w;
+      const y = horizonY + Math.sin(ratio * Math.PI * 2 + tau) * 2.6;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
 
-    layers.forEach((L) => {
-      ctx.fillStyle = L.color;
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 8) {
-        const y = L.y + Math.sin(x * L.freq + t * L.speed) * L.amp;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-    });
+    // Solitary distant buoy light
+    const bx = w * 0.78;
+    const by = horizonY + 6;
+    const pulse = 0.5 + 0.5 * Math.sin(tau * 3);
+    ctx.fillStyle = `rgba(125, 211, 252, ${(0.12 * pulse).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(224, 242, 254, 0.78)";
+    ctx.beginPath();
+    ctx.arc(bx, by, 1.8, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawMoonlitNight(ctx, w, h, t) {
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#0a0f1d");
-    sky.addColorStop(0.65, "#192642");
-    sky.addColorStop(1, "#27375a");
+    const tau = (t / 6) * 2 * Math.PI;
+    const sky = ctx.createLinearGradient(0, 0, w, h);
+    sky.addColorStop(0, "#0a1024");
+    sky.addColorStop(0.5, "#141e3e");
+    sky.addColorStop(1, "#22305a");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
     // Twinkling stars
-    for (let i = 0; i < 28; i++) {
-      const sx = ((i * 67) % 100) / 100 * w;
-      const sy = ((i * 29) % 58) / 100 * h;
-      const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.3));
-      ctx.fillStyle = `rgba(235, 240, 255, ${alpha.toFixed(2)})`;
+    for (let i = 0; i < 10; i++) {
+      const sx = w * (0.08 + ((i * 29) % 72) / 100);
+      const sy = h * (0.14 + ((i * 31) % 68) / 100);
+      const twinkle = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(tau * 2 + i * 1.5));
+      ctx.fillStyle = `rgba(226, 232, 240, ${(0.8 * twinkle).toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(sx, sy, (i % 4 === 0 ? 1.4 : 0.85), 0, Math.PI * 2);
+      ctx.arc(sx, sy, 1, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Moon
-    const mx = w * 0.72;
-    const my = h * 0.28;
-    const mr = Math.min(w, h) * 0.14;
-    const halo = ctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 2.6);
-    halo.addColorStop(0, "rgba(240, 234, 208, 0.45)");
-    halo.addColorStop(1, "rgba(240, 234, 208, 0)");
-    ctx.fillStyle = halo;
+    // Full moon with craters
+    const mx = w * 0.8;
+    const my = h * 0.4;
+    const mr = Math.min(h * 0.24, 19);
+    ctx.fillStyle = "rgba(203, 213, 225, 0.10)";
     ctx.beginPath();
-    ctx.arc(mx, my, mr * 2.6, 0, Math.PI * 2);
+    ctx.arc(mx, my, mr * 2.4, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = "#f4efd8";
+    ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 1.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f1f5f9";
     ctx.beginPath();
     ctx.arc(mx, my, mr, 0, Math.PI * 2);
     ctx.fill();
-
-    // Soft clouds drifting past
-    ctx.fillStyle = "rgba(182, 198, 224, 0.16)";
-    for (let i = 0; i < 3; i++) {
-      const cx = (((i * w * 0.48 + t * (9 + i * 3)) % (w + 90)) - 45);
-      const cy = h * (0.28 + i * 0.14);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 42, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Silhouette pines/hills
-    ctx.fillStyle = "#0a101b";
+    ctx.fillStyle = "rgba(203, 213, 225, 0.65)";
     ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.quadraticCurveTo(w * 0.28, h * 0.62, w * 0.58, h * 0.78);
-    ctx.quadraticCurveTo(w * 0.82, h * 0.65, w, h * 0.75);
-    ctx.lineTo(w, h);
-    ctx.closePath();
+    ctx.arc(mx - mr * 0.3, my - mr * 0.18, mr * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx + mr * 0.26, my + mr * 0.22, mr * 0.15, 0, Math.PI * 2);
     ctx.fill();
   }
 
