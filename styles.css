@@ -1,8 +1,8 @@
 /* SmartTym — Exact Monochrome Design System */
 :root {
   color-scheme: dark;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -132,10 +132,24 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   background-color: var(--bg);
+  background-image: none;
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;
   transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Subtle seasonal surface wash */
+[data-festive="cny"] body {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(212, 64, 52, 0.08), transparent 46%),
+    radial-gradient(circle at 88% 18%, rgba(235, 184, 76, 0.07), transparent 42%);
+}
+
+[data-festive="newyear"] body {
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(218, 182, 102, 0.08), transparent 45%),
+    radial-gradient(circle at 84% 16%, rgba(88, 124, 188, 0.07), transparent 44%);
 }
 
 #festive-canvas {
@@ -164,7 +178,7 @@ body {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  background-color: var(--bg);
+  background: transparent;
 }
 
 code {
@@ -185,6 +199,7 @@ a {
 .topbar {
   position: sticky;
   top: 0;
+  margin: 0;
   z-index: 40;
   background: var(--bg-glass);
   backdrop-filter: blur(16px);
@@ -704,6 +719,65 @@ a {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.phone-festive-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: -2px 0 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text);
+}
+
+.phone-festive-banner[hidden] {
+  display: none;
+}
+
+.phone-festive-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+[data-festive="cny"] .phone-festive-banner {
+  background: rgba(196, 52, 48, 0.14);
+  border-color: rgba(235, 184, 76, 0.42);
+  color: #f9d98c;
+}
+
+[data-festive="cny"] .phone-festive-dot {
+  background: #f05a4a;
+}
+
+[data-theme="light"][data-festive="cny"] .phone-festive-banner {
+  background: rgba(196, 52, 48, 0.09);
+  border-color: rgba(196, 52, 48, 0.28);
+  color: #9e221d;
+}
+
+[data-festive="newyear"] .phone-festive-banner {
+  background: rgba(216, 180, 109, 0.14);
+  border-color: rgba(216, 180, 109, 0.42);
+  color: #f4dfab;
+}
+
+[data-festive="newyear"] .phone-festive-dot {
+  background: #e6c26b;
+}
+
+[data-theme="light"][data-festive="newyear"] .phone-festive-banner {
+  background: rgba(168, 128, 42, 0.10);
+  border-color: rgba(168, 128, 42, 0.28);
+  color: #705212;
 }
 
 .scenic-pill {

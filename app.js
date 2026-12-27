@@ -657,16 +657,82 @@
   /* ---------------- Subtle Full-Screen Festive Backdrop ---------------- */
   const festiveCanvas = document.getElementById("festive-canvas");
   const festiveBtns = document.querySelectorAll("[data-festive-btn]");
+  const phoneFestiveBanner = document.getElementById("phone-festive-banner");
+  const phoneFestiveText = document.getElementById("phone-festive-text");
   let activeFestive = "classic";
 
-  const festiveParticles = Array.from({ length: 28 }, (_, i) => ({
-    x: Math.random(),
-    y: Math.random(),
-    size: 2.5 + (i % 4) * 1.4,
-    speed: 0.012 + (i % 5) * 0.006,
-    drift: (Math.random() - 0.5) * 0.02,
-    phase: Math.random() * Math.PI * 2
+  const FESTIVE_LABELS = {
+    cny: "农历新年 · 新春快乐",
+    newyear: "Happy New Year"
+  };
+
+  function syncPhoneFestiveBanner(mode) {
+    if (!phoneFestiveBanner || !phoneFestiveText) return;
+    const label = FESTIVE_LABELS[mode];
+    if (label) {
+      phoneFestiveText.textContent = label;
+      phoneFestiveBanner.hidden = false;
+    } else {
+      phoneFestiveText.textContent = "";
+      phoneFestiveBanner.hidden = true;
+    }
+  }
+
+  const festiveParticles = Array.from({ length: 30 }, (_, i) => ({
+    x: (i * 0.137 + 0.05) % 1,
+    y: (i * 0.213 + 0.09) % 1,
+    size: 2.4 + (i % 4) * 1.3,
+    speed: 0.011 + (i % 5) * 0.005,
+    drift: ((i % 7) - 3) * 0.006,
+    phase: i * 0.9
   }));
+
+  const lanterns = [
+    { x: 0.08, len: 68, r: 16, phase: 0.0 },
+    { x: 0.16, len: 102, r: 14, phase: 1.4 },
+    { x: 0.84, len: 96, r: 14, phase: 2.1 },
+    { x: 0.92, len: 64, r: 16, phase: 0.7 }
+  ];
+
+  const fireworks = [
+    { x: 0.18, y: 0.22, period: 4.8, offset: 0.0, color: [244, 206, 118] },
+    { x: 0.52, y: 0.16, period: 5.4, offset: 1.8, color: [176, 208, 248] },
+    { x: 0.82, y: 0.25, period: 4.4, offset: 3.1, color: [240, 192, 128] }
+  ];
+
+  function drawLantern(ctx, anchorX, cordLen, r, sway, isLight) {
+    const lx = anchorX + Math.sin(sway) * 12;
+    const ly = cordLen + r;
+    ctx.save();
+    ctx.strokeStyle = isLight ? "rgba(180, 110, 32, 0.36)" : "rgba(244, 198, 102, 0.42)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(anchorX, 0);
+    ctx.lineTo(lx, ly - r);
+    ctx.stroke();
+
+    // Soft glow
+    const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, r * 2.2);
+    glow.addColorStop(0, isLight ? "rgba(214, 62, 48, 0.16)" : "rgba(226, 76, 56, 0.26)");
+    glow.addColorStop(1, "rgba(226, 76, 56, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(lx, ly, r * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lantern body
+    ctx.fillStyle = isLight ? "rgba(198, 48, 42, 0.34)" : "rgba(212, 58, 48, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, r * 0.92, r * 1.12, sway * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Caps & tassel
+    ctx.fillStyle = isLight ? "rgba(184, 134, 42, 0.46)" : "rgba(244, 198, 102, 0.56)";
+    ctx.fillRect(lx - r * 0.45, ly - r * 1.15, r * 0.9, 3.2);
+    ctx.fillRect(lx - r * 0.45, ly + r * 1.0, r * 0.9, 3.2);
+    ctx.fillRect(lx - 1.2, ly + r * 1.15, 2.4, 14);
+    ctx.restore();
+  }
 
   function renderFestiveFrame(t) {
     if (!festiveCanvas || activeFestive === "classic") return;
@@ -680,55 +746,76 @@
     const ctx = festiveCanvas.getContext("2d");
     if (!ctx) return;
 
+    const isLight = root.getAttribute("data-theme") === "light";
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
     if (activeFestive === "cny") {
-      // Subtle warm crimson/gold ambient wash + rising lantern sparks
-      const wash = ctx.createRadialGradient(w * 0.85, h * 0.08, 20, w * 0.85, h * 0.08, w * 0.55);
-      wash.addColorStop(0, "rgba(196, 52, 48, 0.14)");
-      wash.addColorStop(1, "rgba(196, 52, 48, 0)");
-      ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, w, h);
+      // Swaying upper lanterns
+      lanterns.forEach((l) => {
+        const sway = reducedMotion ? 0 : Math.sin(t * 0.9 + l.phase) * 0.14;
+        drawLantern(ctx, l.x * w, l.len, l.r, sway, isLight);
+      });
 
+      // Red packets & warm rising gold sparkles
       festiveParticles.forEach((p, idx) => {
-        const px = ((p.x + Math.sin(t * 0.6 + p.phase) * 0.02) % 1) * w;
-        const py = (((p.y - t * p.speed) % 1) + 1) % 1 * h;
-        if (idx % 5 === 0) {
-          ctx.fillStyle = "rgba(218, 74, 58, 0.22)";
-          ctx.beginPath();
-          ctx.ellipse(px, py, p.size * 1.5, p.size * 1.9, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "rgba(244, 198, 102, 0.35)";
-          ctx.fillRect(px - 1, py + p.size * 1.9, 2, 4);
+        const px = (((p.x + (reducedMotion ? 0 : Math.sin(t * 0.55 + p.phase) * 0.02)) % 1) + 1) % 1 * w;
+        const py = (((p.y - (reducedMotion ? 0 : t * p.speed)) % 1) + 1) % 1 * h;
+        if (idx % 6 === 0) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(reducedMotion ? 0.12 : Math.sin(t * 0.8 + p.phase) * 0.25);
+          const pw = p.size * 2.2;
+          const ph = p.size * 3.1;
+          ctx.fillStyle = isLight ? "rgba(196, 46, 42, 0.26)" : "rgba(218, 66, 52, 0.34)";
+          ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+          ctx.fillStyle = isLight ? "rgba(196, 146, 48, 0.45)" : "rgba(244, 198, 102, 0.52)";
+          ctx.fillRect(-pw / 2, -ph / 2 + ph * 0.28, pw, 2);
+          ctx.restore();
         } else {
-          ctx.fillStyle = "rgba(244, 198, 102, 0.28)";
+          ctx.fillStyle = isLight ? "rgba(196, 142, 40, 0.30)" : "rgba(244, 202, 110, 0.36)";
           ctx.beginPath();
-          ctx.arc(px, py, p.size * 0.55, 0, Math.PI * 2);
+          ctx.arc(px, py, p.size * 0.58, 0, Math.PI * 2);
           ctx.fill();
         }
       });
     } else if (activeFestive === "newyear") {
-      // Subtle champagne starlight shimmer
-      const wash = ctx.createRadialGradient(w * 0.15, h * 0.1, 20, w * 0.15, h * 0.1, w * 0.5);
-      wash.addColorStop(0, "rgba(216, 180, 109, 0.14)");
-      wash.addColorStop(1, "rgba(216, 180, 109, 0)");
-      ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, w, h);
+      // Gentle upper-sky firework bursts
+      fireworks.forEach((fw) => {
+        const progress = reducedMotion ? 0.42 : ((t + fw.offset) % fw.period) / fw.period;
+        if (progress > 0.78) return;
+        const local = progress / 0.78;
+        const cx = fw.x * w;
+        const cy = fw.y * h;
+        const maxR = Math.min(w, h) * 0.11;
+        const alpha = (1 - local) * (isLight ? 0.32 : 0.44);
+        const [r, g, b] = fw.color;
+        const rays = 14;
+        for (let i = 0; i < rays; i++) {
+          const ang = (i / rays) * Math.PI * 2;
+          const dist = maxR * (0.2 + 0.8 * Math.pow(local, 0.7));
+          const sx = cx + Math.cos(ang) * dist;
+          const sy = cy + Math.sin(ang) * dist + local * local * 10;
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.8 * (1 - local * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
 
+      // Rising gold sparkles
       festiveParticles.forEach((p, idx) => {
-        const px = (((p.x + p.drift * t) % 1) + 1) % 1 * w;
-        const py = ((p.y + t * p.speed) % 1) * h;
-        const pulse = 0.2 + 0.25 * Math.sin(t * 2.5 + p.phase);
+        const px = (((p.x + (reducedMotion ? 0 : p.drift * t * 0.4)) % 1) + 1) % 1 * w;
+        const py = (((p.y - (reducedMotion ? 0 : t * p.speed)) % 1) + 1) % 1 * h;
+        const pulse = reducedMotion ? 0.28 : 0.18 + 0.22 * Math.sin(t * 2.2 + p.phase);
+        const a = isLight ? pulse * 0.75 : pulse;
         ctx.fillStyle = idx % 3 === 0
-          ? `rgba(244, 214, 148, ${pulse.toFixed(2)})`
-          : `rgba(176, 204, 240, ${(pulse * 0.85).toFixed(2)})`;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(t * 0.8 + p.phase);
-        ctx.fillRect(-p.size * 0.6, -1.2, p.size * 1.2, 2.4);
-        ctx.restore();
+          ? `rgba(232, 194, 112, ${a.toFixed(2)})`
+          : `rgba(156, 188, 232, ${(a * 0.85).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size * 0.55, 0, Math.PI * 2);
+        ctx.fill();
       });
     }
     ctx.restore();
@@ -739,6 +826,7 @@
       const mode = btn.getAttribute("data-festive-btn") || "classic";
       activeFestive = mode;
       root.setAttribute("data-festive", mode);
+      syncPhoneFestiveBanner(mode);
       festiveBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle("is-active", active);
