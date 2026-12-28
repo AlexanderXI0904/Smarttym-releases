@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.3.0",
-  "title": "SmartTym v1.3.0",
-  "publishedAt": "2026-12-27T19:01:04Z",
+  "tagName": "v1.4.0",
+  "title": "SmartTym v1.4.0",
+  "publishedAt": "2026-12-28T10:06:38Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 79270760,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.3.0/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.3.0",
-  "notes": "- Redesigned native Android Home Screen Widgets (4×1 Scenic Bar, 2×2 Full-Bleed Scenic Glance Card, and 4×2 Scrollable Full-Day Schedule) rendered in Google Sans & Google Sans Mono, locked to your primary timetable with automatic night rollover, Exam Week, Break, and Festive modes\n- Fixed a Configure Timetable save failure when switching presets away from School\n- Decoupled the Lunar Dates calendar toggle from Chinese Festivals, ensured lunar-based festivals always display their lunar date badge, and made 14 Feb Valentine's Day a standalone festival with language-aware notifications\n- Renamed the Wisteria scenic theme to Wisteria Bloom`n- Existing v1.1.0+ users can update directly inside SmartTym (versionCode 8 > 7)."
+  "apkSizeBytes": 76922723,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.4.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.4.0",
+  "notes": "- Added Home Screen Widget personalisation (Scenic vs Monochrome, Solid/Glass/Translucent surface, Dark/Light override, and Dimmed vs Auto-hide past classes)\n- Added optional Preferred Name for the Home greeting\n- Added course-coloured exam cards and merged duplicate multi-timetable exams into a single card with per-timetable seat/hall details\n- Replaced hardcoded schedule presets with user-saved Schedule Templates, added reusable custom session-type chips, and added Task Priority (Low/Normal/High)\n- Stripped legacy Firebase dependencies for a lighter, 100% offline APK (preserving all existing local data)"
 }
