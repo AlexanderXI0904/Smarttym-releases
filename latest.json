@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.5.0",
-  "title": "SmartTym v1.5.0",
-  "publishedAt": "2026-12-29T11:02:47Z",
+  "tagName": "v1.6.0",
+  "title": "SmartTym v1.6.0",
+  "publishedAt": "2026-12-29T12:08:58Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 94176480,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.5.0/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.5.0",
-  "notes": "- Redesigned Lock-Screen Wallpaper Studio with 3 templates (`Scenic Glass`, `Editorial Poster`, `Compact Agenda`), Exam Week poster mode, auto-trimmed schedule hours, and a live lock-screen safe-zone preview\n- Added Compare Schedules (\"Free Together\") to find overlapping free windows across multiple saved timetables\n- Added 100% offline QR Timetable Sharing & Scanning (live camera + gallery screenshot import, automatically stripping `Angka Giliran` for privacy)\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 94423152,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.6.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.6.0",
+  "notes": "- Added native Android Auto-Vibrate / Do Not Disturb during classes and exams (merges back-to-back sessions seamlessly, survives reboots, and skips breaks, holidays, and cancelled classes)\n- Added opt-in Live Class & Exam Progress notifications with Android 16 Live Updates (`Notification.ProgressStyle`) status-bar & lock-screen progress chips (with graceful ongoing progress support on earlier Android versions)\n- Added a Dev Mode preview trigger for testing live session progress cards anytime\n- Existing users can update directly inside SmartTym."
 }
