@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.6.1",
-  "title": "SmartTym v1.6.1",
-  "publishedAt": "2026-12-29T13:19:23Z",
+  "tagName": "v1.7.0",
+  "title": "SmartTym v1.7.0",
+  "publishedAt": "2026-12-29T17:12:39Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 94438824,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.6.1/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.6.1",
-  "notes": "- Rebuilt all three Android widgets (`4×1`, `2×2`, `4×2`) as unified full-card flowing scenic cards with subtle ambient crossfade animation (`ViewFlipper`) across all 17 scenic themes and 14 festive scenes\n- Switched widget typography to crisp native Android XML layouts, fixing header-body alignment notches on MagicOS and `Tomorrow` truncation on `2×2`\n- Preserved all widget personalisation options (`Scenic`/`Monochrome`, `Solid`/`Glass`/`Translucent`, `Follow App`/`Dark`/`Light`, and past-class visibility)\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 95224009,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.7.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.7.0",
+  "notes": "- Unified **Chinese Festivals & Lunar Calendar** into a single toggle and fixed calendar grid & agenda panel rendering for lunar dates and Chinese cultural festivals\n- Added **Alternate & Festive-Synced App Launcher Icons** (5 base styles plus automatic holiday-decorated icons synced with Public Holidays and Chinese Festivals)\n- Added **Material You** system wallpaper accent (Android 12+), **Pick Accent from Photo**, **6 One-Tap Course Colour Palettes**, and **Custom Photo Scenic Backdrops** per timetable (with adjustable blur & scrim across app, wallpapers, and widgets)\n- Existing users can update directly inside SmartTym."
 }
