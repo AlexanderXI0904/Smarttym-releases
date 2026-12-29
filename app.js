@@ -406,14 +406,14 @@
       barBadge: "NOW · CPT113",
       barRight: "42m left",
       barTitle: "Programming Methodology",
-      barSub: "10:00 – 12:00 · DK U · Lecture · Auto-DND",
+      barSub: "10:00 – 12:00 · DK U · Lecture · Auto-Vibrate",
       barProgress: 65,
       glanceBadge: "NOW",
       scheduleBadge: "Ongoing · 4 today",
       rows: [
         { time: "08:00", code: "MAT181", title: "Calculus I", meta: "DK A · Tutorial", badge: "Done", color: "#94a3b8", past: true },
-        { time: "10:00", code: "CPT113", title: "Programming Methodology", meta: "DK U · Lecture · Auto-DND", badge: "NOW", color: "#60a5fa", now: true },
-        { time: "14:00", code: "CST131", title: "Computer Organisation", meta: "DK F · Studio", badge: "2h", color: "#a78bfa" },
+        { time: "10:00", code: "CPT113", title: "Programming Methodology", meta: "DK U · Lecture · Auto-Vibrate", badge: "NOW", badgeType: "now", color: "#60a5fa", now: true },
+        { time: "14:00", code: "CST131", title: "Computer Organisation", meta: "Webex · Studio", badge: "ONLINE", badgeType: "online", color: "#38bdf8" },
         { time: "16:00", code: "LSP300", title: "Academic English", meta: "H24 · Seminar", badge: "1h", color: "#34d399" }
       ]
     },
@@ -428,7 +428,7 @@
       rows: [
         { time: "08:00", code: "MAT181", title: "Calculus I", meta: "DK A · Lecture", badge: "First", color: "#a78bfa" },
         { time: "11:00", code: "CPT113", title: "Programming Lab", meta: "Lab 3 · Practical", badge: "Lab", color: "#60a5fa" },
-        { time: "15:00", code: "CMT221", title: "Database Systems", meta: "Webex · Online", badge: "Online", color: "#38bdf8" },
+        { time: "15:00", code: "CMT221", title: "Database Systems", meta: "Webex · Online", badge: "ONLINE", badgeType: "online", color: "#38bdf8" },
         { time: "17:00", code: "LSP300", title: "Writing Clinic", meta: "H24 · Workshop", badge: "1h", color: "#34d399" }
       ]
     },
@@ -551,7 +551,12 @@
           el("div", "aw-row-title", `${r.code} · ${r.time}`),
           el("div", "aw-row-meta", r.meta)
         );
-        row.append(bar, body, el("span", "aw-row-badge", r.badge));
+        const badgeCls = r.badgeType === "now"
+          ? "aw-row-badge aw-row-badge-now"
+          : r.badgeType === "online"
+            ? "aw-row-badge aw-row-badge-online"
+            : "aw-row-badge";
+        row.append(bar, body, el("span", badgeCls, r.badge));
         scroll.appendChild(row);
       });
       aw2x2Content.append(head, scroll);
@@ -585,7 +590,12 @@
           el("div", "aw-row-title", `${r.code} · ${r.title}`),
           el("div", "aw-row-meta", r.meta)
         );
-        row.append(bar, time, body, el("span", "aw-row-badge", r.badge));
+        const badgeCls = r.badgeType === "now"
+          ? "aw-row-badge aw-row-badge-now"
+          : r.badgeType === "online"
+            ? "aw-row-badge aw-row-badge-online"
+            : "aw-row-badge";
+        row.append(bar, time, body, el("span", badgeCls, r.badge));
         scroll.appendChild(row);
       });
       aw4x2Content.append(head, scroll);
@@ -728,10 +738,10 @@
         { left: 60, width: 20, label: "LSP300" }
       ],
       free: [
-        { left: 40, width: 20, label: "Free · 2h" },
-        { left: 80, width: 20, label: "Free · 2h" }
+        { left: 40, width: 20, label: "2h free" },
+        { left: 80, width: 20, label: "2h free" }
       ],
-      pills: ["12:00 – 14:00 · Free Together (2h)", "16:00 – 18:00 · Free Together (2h)"]
+      pills: ["12:00 – 14:00 · 2h free", "16:00 – 18:00 · 2h free"]
     },
     thu: {
       you: [
@@ -743,10 +753,10 @@
         { left: 60, width: 20, label: "CST131" }
       ],
       free: [
-        { left: 20, width: 30, label: "Free · 3h" },
-        { left: 80, width: 20, label: "Free · 2h" }
+        { left: 20, width: 30, label: "3h free" },
+        { left: 80, width: 20, label: "2h free" }
       ],
-      pills: ["10:00 – 13:00 · Free Together (3h)", "16:00 – 18:00 · Free Together (2h)"]
+      pills: ["10:00 – 13:00 · 3h free", "16:00 – 18:00 · 2h free"]
     }
   };
 
@@ -756,9 +766,12 @@
     compareVisual.textContent = "";
 
     const axis = el("div", "compare-axis");
-    ["", "08:00", "10:00", "12:00", "14:00", "16:00"].forEach((t) => {
-      axis.appendChild(el("span", "", t));
+    axis.appendChild(el("span", "", ""));
+    const ticks = el("div", "compare-axis-ticks");
+    ["08:00", "10:00", "12:00", "14:00", "16:00"].forEach((t) => {
+      ticks.appendChild(el("span", "", t));
     });
+    axis.appendChild(ticks);
     compareVisual.appendChild(axis);
 
     function makeTrackRow(label, blocks, isFreeRow) {

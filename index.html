@@ -20,7 +20,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121212'/%3E%3Cg fill='%23FFFFFF'%3E%3Cpolygon points='15.65,21.22 15.27,21.82 39.89,37.41 40.91,35.78'/%3E%3Cpolygon points='57.41,16.92 57.08,16.34 23.43,35.77 24.34,37.35'/%3E%3Ccircle cx='32' cy='32' r='2.65'/%3E%3C/g%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=1.6.1-r2" />
 </head>
 <body>
   <!-- Full-screen subtle festive ambient backdrop -->
@@ -155,9 +155,9 @@
               <div class="phone-statusbar">
                 <div class="phone-status-left">
                   <span class="phone-time" id="phone-clock">--:--</span>
-                  <span class="live-update-chip" title="Android 16 Live Updates (Notification.ProgressStyle)">
+                  <span class="live-update-chip" title="Android 16 Live Updates">
                     <span class="live-update-dot" aria-hidden="true"></span>
-                    <span>CPT113 · 42m</span>
+                    <span>42m</span>
                   </span>
                 </div>
                 <div class="phone-status-icons" aria-hidden="true">
@@ -182,7 +182,7 @@
                       </svg>
                       <div>
                         <div class="phone-greeting-title">Good morning, Alex</div>
-                        <div class="phone-greeting-date">Tuesday, 29 Dec · Preferred Name</div>
+                        <div class="phone-greeting-date">Tuesday, 29 Dec · Sem 1</div>
                       </div>
                     </div>
                     <span class="phone-live-pill" id="phone-header-clock">• --:--</span>
@@ -205,12 +205,12 @@
                     <div class="phone-card-eyebrow-row">
                       <div class="phone-card-eyebrow">
                         <span class="live-dot" aria-hidden="true"></span>
-                        <span>NOW · Live Update · 42m left</span>
+                        <span>NOW · 42m left</span>
                       </div>
                       <span class="phone-dnd-pill">Auto-Vibrate</span>
                     </div>
                     <div class="phone-card-title">CPT113 · Programming Methodology</div>
-                    <div class="phone-card-meta">10:00 – 12:00 · DK U · Lecture</div>
+                    <div class="phone-card-meta">10:00 – 12:00 · DK U · Live Update</div>
                     <div class="phone-progress-track" aria-hidden="true">
                       <span class="phone-progress-fill" style="width: 65%"></span>
                     </div>
@@ -274,9 +274,9 @@
                       <div class="sched-card is-cancelled">
                         <div class="sched-top">
                           <span class="sched-code">MAT181</span>
-                          <span class="override-badge badge-cancelled">Cancelled · DND skipped</span>
+                          <span class="override-badge badge-cancelled">Cancelled</span>
                         </div>
-                        <div class="sched-sub">Calculus I · Tutorial</div>
+                        <div class="sched-sub">Calculus I · Tutorial · Skipped</div>
                       </div>
                     </div>
                     <div class="sched-item">
@@ -284,7 +284,7 @@
                       <div class="sched-card sched-card-course" style="--course-accent: #60a5fa;">
                         <div class="sched-top">
                           <span class="sched-code">CPT113</span>
-                          <span class="override-badge badge-online">Online · Merged DND</span>
+                          <span class="override-badge badge-online">Online</span>
                         </div>
                         <div class="sched-sub">Programming · Webex · Lecture</div>
                       </div>
@@ -294,9 +294,9 @@
                       <div class="sched-card sched-card-course" style="--course-accent: #a78bfa;">
                         <div class="sched-top">
                           <span class="sched-code">CST131</span>
-                          <span class="override-badge badge-moved">Moved · Studio</span>
+                          <span class="override-badge badge-moved">Moved</span>
                         </div>
-                        <div class="sched-sub">Computer Org · DK F · Custom chip</div>
+                        <div class="sched-sub">Computer Org · DK F · Studio</div>
                       </div>
                     </div>
                     <div class="sched-item">
@@ -304,9 +304,9 @@
                       <div class="sched-card sched-card-course" style="--course-accent: #34d399;">
                         <div class="sched-top">
                           <span class="sched-code">LSP300</span>
-                          <span class="override-badge badge-neutral">Template</span>
+                          <span class="override-badge badge-neutral">Seminar</span>
                         </div>
-                        <div class="sched-sub">Academic English · H24 · Seminar</div>
+                        <div class="sched-sub">Academic English · H24</div>
                       </div>
                     </div>
                   </div>
@@ -366,7 +366,7 @@
                     </div>
                     <div class="phone-card-title">Introductory Psychology</div>
                     <div class="phone-card-meta">Thu, 18 Feb · 09:00 – 11:00</div>
-                    <div class="phone-exam-hall">Dewan Kuliah SK1 · Auto-DND enabled</div>
+                    <div class="phone-exam-hall">Dewan Kuliah SK1 · Auto-Vibrate</div>
                   </div>
                 </div>
 
@@ -374,7 +374,7 @@
                 <div class="phone-panel" data-phone-panel="calendar" hidden>
                   <div class="phone-header-row">
                     <span class="phone-panel-title">December 2026</span>
-                    <span class="lunar-header-pill">农历 冬月 · Decoupled</span>
+                    <span class="lunar-header-pill">农历 冬月</span>
                   </div>
                   <div class="cal-weekdays" aria-hidden="true">
                     <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
@@ -502,7 +502,19 @@
                     <div class="aw-scenic-layer aw-drift-b" data-aw-art-alt></div>
                     <div class="aw-scrim"></div>
                   </div>
-                  <div class="aw-content" id="aw-4x1-content"></div>
+                  <div class="aw-content" id="aw-4x1-content">
+                    <div class="aw-head">
+                      <span class="aw-pill aw-pill-now">NOW · CPT113</span>
+                      <span class="aw-pill">42m left</span>
+                    </div>
+                    <div class="aw-bar-main">
+                      <div class="aw-bar-copy">
+                        <div class="aw-bar-title">Programming Methodology</div>
+                        <div class="aw-bar-sub">10:00 – 12:00 · DK U · Lecture · Auto-Vibrate</div>
+                      </div>
+                    </div>
+                    <div class="aw-progress"><span style="width: 65%"></span></div>
+                  </div>
                 </div>
               </div>
 
@@ -519,18 +531,61 @@
                     <div class="aw-scenic-layer aw-drift-b" data-aw-art-alt></div>
                     <div class="aw-scrim"></div>
                   </div>
-                  <div class="aw-content" id="aw-4x2-content"></div>
+                  <div class="aw-content" id="aw-4x2-content">
+                    <div class="aw-head">
+                      <span class="aw-tt-label">My Timetable · Sem 1 Week 10</span>
+                      <span class="aw-pill aw-pill-now">Ongoing · 4 today</span>
+                    </div>
+                    <div class="aw-scroll">
+                      <div class="aw-row is-past">
+                        <span class="aw-accent-bar" style="--row-color: #94a3b8;"></span>
+                        <span class="aw-row-time">08:00</span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">MAT181 · Calculus I</div>
+                          <div class="aw-row-meta">DK A · Tutorial</div>
+                        </div>
+                        <span class="aw-row-badge">Done</span>
+                      </div>
+                      <div class="aw-row is-now">
+                        <span class="aw-accent-bar" style="--row-color: #60a5fa;"></span>
+                        <span class="aw-row-time">10:00</span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">CPT113 · Programming Methodology</div>
+                          <div class="aw-row-meta">DK U · Lecture · Auto-Vibrate</div>
+                        </div>
+                        <span class="aw-row-badge aw-row-badge-now">NOW</span>
+                      </div>
+                      <div class="aw-row">
+                        <span class="aw-accent-bar" style="--row-color: #38bdf8;"></span>
+                        <span class="aw-row-time">14:00</span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">CST131 · Computer Organisation</div>
+                          <div class="aw-row-meta">Webex · Studio</div>
+                        </div>
+                        <span class="aw-row-badge aw-row-badge-online">ONLINE</span>
+                      </div>
+                      <div class="aw-row">
+                        <span class="aw-accent-bar" style="--row-color: #34d399;"></span>
+                        <span class="aw-row-time">16:00</span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">LSP300 · Academic English</div>
+                          <div class="aw-row-meta">H24 · Seminar</div>
+                        </div>
+                        <span class="aw-row-badge">1h</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Right Column: 2x2 Scrollable Glance + Spec Footnote -->
+            <!-- Right Column: 2x2 Scrollable Glance + Feature Summary -->
             <div class="widget-col-square">
               <div class="widget-slot">
                 <div class="widget-slot-head">
                   <span class="widget-size-tag">2×2</span>
                   <span class="widget-size-name">Scrollable Glance</span>
-                  <span class="widget-size-hint">Compact square · Zero truncation</span>
+                  <span class="widget-size-hint">Compact square · Scrollable glance</span>
                 </div>
                 <div class="aw-card aw-2x2" id="aw-2x2" aria-live="polite">
                   <div class="aw-backdrop" aria-hidden="true">
@@ -538,14 +593,45 @@
                     <div class="aw-scenic-layer aw-drift-b" data-aw-art-alt></div>
                     <div class="aw-scrim"></div>
                   </div>
-                  <div class="aw-content" id="aw-2x2-content"></div>
+                  <div class="aw-content" id="aw-2x2-content">
+                    <div class="aw-head">
+                      <span class="aw-tt-label">My Timetable</span>
+                      <span class="aw-pill aw-pill-now">NOW</span>
+                    </div>
+                    <div class="aw-scroll">
+                      <div class="aw-row is-past">
+                        <span class="aw-accent-bar" style="--row-color: #94a3b8;"></span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">MAT181 · 08:00</div>
+                          <div class="aw-row-meta">DK A · Tutorial</div>
+                        </div>
+                        <span class="aw-row-badge">Done</span>
+                      </div>
+                      <div class="aw-row is-now">
+                        <span class="aw-accent-bar" style="--row-color: #60a5fa;"></span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">CPT113 · 10:00</div>
+                          <div class="aw-row-meta">DK U · Lecture</div>
+                        </div>
+                        <span class="aw-row-badge aw-row-badge-now">NOW</span>
+                      </div>
+                      <div class="aw-row">
+                        <span class="aw-accent-bar" style="--row-color: #38bdf8;"></span>
+                        <div class="aw-row-body">
+                          <div class="aw-row-title">CST131 · 14:00</div>
+                          <div class="aw-row-meta">Webex · Studio</div>
+                        </div>
+                        <span class="aw-row-badge aw-row-badge-online">ONLINE</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <div class="widget-meta-panel">
-                <p class="widget-meta-title">Native Android XML Precision</p>
+                <p class="widget-meta-title">Tailored to Your Home Screen</p>
                 <p class="widget-meta-copy">
-                  Rendered natively on-device with crisp typography, seamless header-to-body alignment (fixing MagicOS notches), clean <code>Tomorrow</code> badge spacing on <code>2×2</code>, past-class visibility toggles, and Follow App / Dark / Light modes.
+                  Built for crisp readability across every Android launcher. Switch between Scenic or Monochrome backdrops, choose Solid, Glass, or Translucent surfaces, follow your app or system theme, and toggle past classes on or off.
                 </p>
               </div>
             </div>
@@ -597,12 +683,38 @@
                 <!-- Top 28% Clock Safe Zone -->
                 <div class="lockscreen-safezone">
                   <span class="safezone-badge">Top 28% Clock Safe Zone</span>
-                  <div class="lockscreen-clock-date">Tuesday, 29 Dec</div>
+                  <div class="lockscreen-clock-date">Tue, 29 Dec</div>
                   <div class="lockscreen-clock-time">09:41</div>
                 </div>
 
                 <!-- Dynamic Wallpaper Content (Bottom 72%) -->
-                <div class="lockscreen-poster" id="lockscreen-poster" aria-live="polite"></div>
+                <div class="lockscreen-poster" id="lockscreen-poster" aria-live="polite">
+                  <div class="wp-poster-head">
+                    <span class="wp-poster-title">My Timetable · Sem 1</span>
+                    <span class="wp-poster-sub">Scenic Glass</span>
+                  </div>
+                  <div class="wp-card" style="--wp-color: #60a5fa;">
+                    <div class="wp-card-top">
+                      <span class="wp-code">CPT113</span>
+                      <span class="wp-time">10:00 – 12:00</span>
+                    </div>
+                    <div class="wp-name">Programming Methodology · DK U</div>
+                  </div>
+                  <div class="wp-card" style="--wp-color: #a78bfa;">
+                    <div class="wp-card-top">
+                      <span class="wp-code">CST131</span>
+                      <span class="wp-time">14:00 – 16:00</span>
+                    </div>
+                    <div class="wp-name">Computer Organisation · DK F</div>
+                  </div>
+                  <div class="wp-card" style="--wp-color: #34d399;">
+                    <div class="wp-card-top">
+                      <span class="wp-code">LSP300</span>
+                      <span class="wp-time">16:00 – 17:00</span>
+                    </div>
+                    <div class="wp-name">Academic English · H24</div>
+                  </div>
+                </div>
 
                 <div class="lockscreen-homebar" aria-hidden="true"></div>
               </div>
@@ -628,7 +740,42 @@
               </p>
 
               <div class="compare-visual" id="compare-visual" aria-live="polite">
-                <!-- Populated cleanly by app.js -->
+                <div class="compare-axis">
+                  <span></span>
+                  <div class="compare-axis-ticks">
+                    <span>08:00</span>
+                    <span>10:00</span>
+                    <span>12:00</span>
+                    <span>14:00</span>
+                    <span>16:00</span>
+                  </div>
+                </div>
+                <div class="compare-row">
+                  <span class="compare-who">You</span>
+                  <div class="compare-track">
+                    <div class="compare-busy" style="left: 0%; width: 20%;">MAT181</div>
+                    <div class="compare-busy" style="left: 20%; width: 20%;">CPT113</div>
+                    <div class="compare-busy" style="left: 60%; width: 20%;">CST131</div>
+                  </div>
+                </div>
+                <div class="compare-row">
+                  <span class="compare-who">Aiman</span>
+                  <div class="compare-track">
+                    <div class="compare-busy" style="left: 10%; width: 30%;">CMT221</div>
+                    <div class="compare-busy" style="left: 60%; width: 20%;">LSP300</div>
+                  </div>
+                </div>
+                <div class="compare-row">
+                  <span class="compare-who">Match</span>
+                  <div class="compare-track">
+                    <div class="compare-free-slot" style="left: 40%; width: 20%;">2h free</div>
+                    <div class="compare-free-slot" style="left: 80%; width: 20%;">2h free</div>
+                  </div>
+                </div>
+                <div class="compare-summary">
+                  <span class="free-pill">12:00 – 14:00 · 2h free</span>
+                  <span class="free-pill">16:00 – 18:00 · 2h free</span>
+                </div>
               </div>
             </article>
 
@@ -643,61 +790,63 @@
                   </p>
                   <div class="qr-badges">
                     <span class="qr-pill">Live Camera</span>
-                    <span class="qr-pill">Gallery Screenshot</span>
+                    <span class="qr-pill">Gallery Import</span>
                     <span class="qr-pill qr-pill-privacy">
                       <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                         <path d="M8 1.8 13.2 4v3.8c0 3.1-2.1 5.6-5.2 6.4C4.9 13.4 2.8 10.9 2.8 7.8V4L8 1.8z"></path>
                       </svg>
-                      <code>Angka Giliran</code> auto-stripped
+                      Angka Giliran Auto-Stripped
                     </span>
                   </div>
                 </div>
 
-                <!-- Crisp Stylised Offline QR Graphic -->
+                <!-- Crisp High-Contrast White-Padded Offline QR Card -->
                 <div class="qr-preview-box" aria-label="Illustrative offline timetable QR code">
-                  <svg viewBox="0 0 84 84" width="96" height="96" class="qr-svg" aria-hidden="true">
-                    <rect width="84" height="84" rx="10" fill="currentColor" fill-opacity="0.06" />
-                    <!-- Finder Patterns -->
-                    <rect x="8" y="8" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
-                    <rect x="14" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
-                    <rect x="56" y="8" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
-                    <rect x="62" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
-                    <rect x="8" y="56" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
-                    <rect x="14" y="62" width="8" height="8" rx="1.5" fill="currentColor" />
-                    <!-- Data Modules -->
-                    <g fill="currentColor">
-                      <rect x="34" y="9" width="5" height="5" rx="1" />
-                      <rect x="42" y="9" width="5" height="5" rx="1" />
-                      <rect x="34" y="17" width="5" height="5" rx="1" />
-                      <rect x="46" y="17" width="5" height="5" rx="1" />
-                      <rect x="38" y="25" width="5" height="5" rx="1" />
-                      <rect x="9" y="34" width="5" height="5" rx="1" />
-                      <rect x="18" y="34" width="5" height="5" rx="1" />
-                      <rect x="26" y="38" width="5" height="5" rx="1" />
-                      <rect x="9" y="44" width="5" height="5" rx="1" />
-                      <rect x="20" y="46" width="5" height="5" rx="1" />
-                      <rect x="56" y="34" width="5" height="5" rx="1" />
-                      <rect x="64" y="34" width="5" height="5" rx="1" />
-                      <rect x="72" y="38" width="5" height="5" rx="1" />
-                      <rect x="58" y="46" width="5" height="5" rx="1" />
-                      <rect x="69" y="48" width="5" height="5" rx="1" />
-                      <rect x="35" y="56" width="5" height="5" rx="1" />
-                      <rect x="44" y="56" width="5" height="5" rx="1" />
-                      <rect x="54" y="58" width="5" height="5" rx="1" />
-                      <rect x="64" y="58" width="5" height="5" rx="1" />
-                      <rect x="72" y="64" width="5" height="5" rx="1" />
-                      <rect x="35" y="66" width="5" height="5" rx="1" />
-                      <rect x="46" y="68" width="5" height="5" rx="1" />
-                      <rect x="58" y="70" width="5" height="5" rx="1" />
-                      <rect x="68" y="72" width="5" height="5" rx="1" />
-                    </g>
-                    <!-- Centre SmartTym Pivot Emblem -->
-                    <rect x="34" y="34" width="16" height="16" rx="4" class="qr-centre-bg" />
-                    <polygon points="37.9,39.3 37.8,39.5 44,43.4 44.3,43" fill="currentColor" />
-                    <polygon points="48.4,38.2 48.3,38.1 39.8,43 40.1,43.4" fill="currentColor" />
-                    <circle cx="42" cy="42" r="1.1" fill="currentColor" />
-                  </svg>
-                  <span class="qr-caption">Offline Payload</span>
+                  <div class="qr-white-pad">
+                    <svg viewBox="0 0 84 84" width="104" height="104" class="qr-svg" aria-hidden="true">
+                      <rect width="84" height="84" rx="8" fill="#ffffff" />
+                      <!-- Finder Patterns -->
+                      <rect x="8" y="8" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
+                      <rect x="14" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
+                      <rect x="56" y="8" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
+                      <rect x="62" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
+                      <rect x="8" y="56" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
+                      <rect x="14" y="62" width="8" height="8" rx="1.5" fill="currentColor" />
+                      <!-- Data Modules -->
+                      <g fill="currentColor">
+                        <rect x="34" y="9" width="5" height="5" rx="1" />
+                        <rect x="42" y="9" width="5" height="5" rx="1" />
+                        <rect x="34" y="17" width="5" height="5" rx="1" />
+                        <rect x="46" y="17" width="5" height="5" rx="1" />
+                        <rect x="38" y="25" width="5" height="5" rx="1" />
+                        <rect x="9" y="34" width="5" height="5" rx="1" />
+                        <rect x="18" y="34" width="5" height="5" rx="1" />
+                        <rect x="26" y="38" width="5" height="5" rx="1" />
+                        <rect x="9" y="44" width="5" height="5" rx="1" />
+                        <rect x="20" y="46" width="5" height="5" rx="1" />
+                        <rect x="56" y="34" width="5" height="5" rx="1" />
+                        <rect x="64" y="34" width="5" height="5" rx="1" />
+                        <rect x="72" y="38" width="5" height="5" rx="1" />
+                        <rect x="58" y="46" width="5" height="5" rx="1" />
+                        <rect x="69" y="48" width="5" height="5" rx="1" />
+                        <rect x="35" y="56" width="5" height="5" rx="1" />
+                        <rect x="44" y="56" width="5" height="5" rx="1" />
+                        <rect x="54" y="58" width="5" height="5" rx="1" />
+                        <rect x="64" y="58" width="5" height="5" rx="1" />
+                        <rect x="72" y="64" width="5" height="5" rx="1" />
+                        <rect x="35" y="66" width="5" height="5" rx="1" />
+                        <rect x="46" y="68" width="5" height="5" rx="1" />
+                        <rect x="58" y="70" width="5" height="5" rx="1" />
+                        <rect x="68" y="72" width="5" height="5" rx="1" />
+                      </g>
+                      <!-- Centre SmartTym Pivot Emblem -->
+                      <rect x="34" y="34" width="16" height="16" rx="4" class="qr-centre-bg" />
+                      <polygon points="37.9,39.3 37.8,39.5 44,43.4 44.3,43" fill="currentColor" />
+                      <polygon points="48.4,38.2 48.3,38.1 39.8,43 40.1,43.4" fill="currentColor" />
+                      <circle cx="42" cy="42" r="1.1" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <span class="qr-caption">Offline Timetable QR</span>
                 </div>
               </div>
             </article>
@@ -805,7 +954,7 @@
             </div>
             <h3>100% Offline · Zero Account · Zero Firebase</h3>
             <p>
-              SmartTym runs completely on-device with zero Firebase SDKs, zero cloud tracking, and zero login walls. All timetables, exams, tasks, and templates stay strictly on your phone with instant local JSON backup and restore.
+              SmartTym runs completely on-device with zero cloud tracking, zero analytics, and zero login walls. All timetables, exams, tasks, and templates stay strictly on your phone with instant local JSON backup and restore.
             </p>
           </article>
 
@@ -833,7 +982,7 @@
             </div>
             <h3>Android 16 Live Updates</h3>
             <p>
-              Native <code>Notification.ProgressStyle</code> status-bar and lock-screen progress chip tracks your ongoing class or exam in real time without unlocking your phone.
+              A native Android 16 status-bar and lock-screen progress chip tracks your ongoing class or exam in real time—without unlocking your phone.
             </p>
           </article>
 
@@ -874,7 +1023,7 @@
             </div>
             <h3>Festive Scenes &amp; Lunar Calendar (农历)</h3>
             <p>
-              14 full-screen Festive Scenes, midnight 12:00 AM greetings, and decoupled Lunar Calendar Dates (exact 闰月 leap-month support) plus Chinese Festivals with standalone <code>14 Feb</code>.
+              14 full-screen Festive Scenes, midnight 12:00 AM greetings, and independent Lunar Calendar dates (exact 闰月 leap-month support) plus Chinese Festivals with standalone <code>14 Feb</code>.
             </p>
           </article>
 
@@ -983,6 +1132,6 @@
     </footer>
   </div>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=1.6.1-r2" defer></script>
 </body>
 </html>
