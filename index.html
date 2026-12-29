@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartTym — Offline Timetable &amp; Exam Companion for USM</title>
+  <title>SmartTym — Offline Timetable, Widgets &amp; Exam Companion for USM</title>
   <meta
     name="description"
-    content="Download SmartTym for Android. A refined, 100% offline timetable, exam PDF importer, and lunar calendar companion built for Universiti Sains Malaysia (USM)."
+    content="Download SmartTym for Android. A refined, 100% offline, zero-Firebase timetable, flowing Android widgets, Lock-Screen Wallpaper Studio, exam PDF importer, and lunar calendar companion built for Universiti Sains Malaysia (USM)."
   />
   <meta name="theme-color" content="#121212" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -39,7 +39,16 @@
             </g>
           </svg>
           <span class="brand-name">SmartTym</span>
+          <span class="brand-version" id="topbar-version" aria-label="Latest version">latest</span>
         </a>
+
+        <nav class="topbar-nav" aria-label="Section links">
+          <a href="#widgets">Widgets</a>
+          <a href="#studio">Studio</a>
+          <a href="#features">Features</a>
+          <a href="#install">Install</a>
+          <a href="#changelog">Changelog</a>
+        </nav>
 
         <div class="topbar-controls">
           <div class="clock-pill" id="live-clock" aria-label="Current local time">--:--</div>
@@ -102,7 +111,7 @@
               <span class="badge-dot" aria-hidden="true"></span>
               Built for USM (Universiti Sains Malaysia)
             </span>
-            <span class="badge badge-muted">Other Universities · Still in development</span>
+            <span class="badge badge-muted">Pure Offline · Zero Firebase</span>
           </div>
 
           <h1 class="hero-title">
@@ -110,7 +119,7 @@
             quietly in order.
           </h1>
           <p class="hero-subtitle">
-            A calm, offline-first timetable, exam PDF importer, and lunar calendar companion designed for Malaysian university life. No clutter, no sign-in, and zero ads.
+            A calm, 100% offline Android timetable, flowing home-screen widgets, Lock-Screen Wallpaper Studio, exam PDF hub, and lunar calendar companion for Malaysian university life. Zero accounts, zero Firebase, and zero ads.
           </p>
 
           <div class="cta-row">
@@ -126,13 +135,14 @@
                 <path d="M4 15.8h12"></path>
               </svg>
               <span>Download SmartTym for Android</span>
-              <span class="cta-meta" id="download-meta">v1.2.2 · 75.5 MB</span>
+              <span class="cta-meta" id="download-meta">Latest · Android APK</span>
             </a>
+            <a href="#widgets" class="btn-ghost">Try Widget Studio</a>
             <a href="#install" class="btn-ghost">Install guide</a>
           </div>
 
           <p class="trust-bar" aria-label="App guarantees">
-            Android Only · 100% Offline · No Account · Zero Ads
+            Android Only · 100% Offline · Zero Account · Zero Firebase · Zero Ads
           </p>
         </div>
 
@@ -141,10 +151,17 @@
           <div class="phone-frame" aria-label="Interactive SmartTym app preview">
             <div class="phone-notch" aria-hidden="true"></div>
             <div class="phone-screen">
-              <!-- Phone Status Bar -->
+              <!-- Phone Status Bar with Android 16 Live Updates Chip -->
               <div class="phone-statusbar">
-                <span class="phone-time" id="phone-clock">--:--</span>
+                <div class="phone-status-left">
+                  <span class="phone-time" id="phone-clock">--:--</span>
+                  <span class="live-update-chip" title="Android 16 Live Updates (Notification.ProgressStyle)">
+                    <span class="live-update-dot" aria-hidden="true"></span>
+                    <span>CPT113 · 42m</span>
+                  </span>
+                </div>
                 <div class="phone-status-icons" aria-hidden="true">
+                  <span class="dnd-mini" title="Auto-Vibrate / DND Focus Mode active">DND</span>
                   <span class="signal-bars"><i></i><i></i><i></i><i></i></span>
                   <span class="battery-icon"></span>
                 </div>
@@ -164,8 +181,8 @@
                         </g>
                       </svg>
                       <div>
-                        <div class="phone-greeting-title">Good morning</div>
-                        <div class="phone-greeting-date">Monday, 28 Dec</div>
+                        <div class="phone-greeting-title">Good morning, Alex</div>
+                        <div class="phone-greeting-date">Tuesday, 29 Dec · Preferred Name</div>
                       </div>
                     </div>
                     <span class="phone-live-pill" id="phone-header-clock">• --:--</span>
@@ -185,12 +202,18 @@
                   </div>
 
                   <div class="phone-card phone-card-accent">
-                    <div class="phone-card-eyebrow">
-                      <span class="live-dot" aria-hidden="true"></span>
-                      <span>Next Class · in 18 min</span>
+                    <div class="phone-card-eyebrow-row">
+                      <div class="phone-card-eyebrow">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <span>NOW · Live Update · 42m left</span>
+                      </div>
+                      <span class="phone-dnd-pill">Auto-Vibrate</span>
                     </div>
                     <div class="phone-card-title">CPT113 · Programming Methodology</div>
                     <div class="phone-card-meta">10:00 – 12:00 · DK U · Lecture</div>
+                    <div class="phone-progress-track" aria-hidden="true">
+                      <span class="phone-progress-fill" style="width: 65%"></span>
+                    </div>
                   </div>
 
                   <div class="phone-stats-row" aria-label="Weekly workload summary">
@@ -208,15 +231,15 @@
                     </div>
                   </div>
 
-                  <div class="phone-section-label">Upcoming Deadlines</div>
+                  <div class="phone-section-label">Upcoming Tasks &amp; Priority</div>
                   <div class="phone-list">
                     <div class="phone-list-item">
-                      <div class="phone-item-dot dot-amber" aria-hidden="true"></div>
+                      <div class="phone-item-dot dot-rose" aria-hidden="true"></div>
                       <div class="phone-item-copy">
                         <div class="phone-item-title">Lab 4 Submission</div>
                         <div class="phone-item-sub">CPT113 · Due Tomorrow, 23:59</div>
                       </div>
-                      <span class="phone-chip">1d</span>
+                      <span class="priority-chip priority-high">High</span>
                     </div>
                     <div class="phone-list-item">
                       <div class="phone-item-dot dot-slate" aria-hidden="true"></div>
@@ -224,7 +247,7 @@
                         <div class="phone-item-title">Group Slide Deck</div>
                         <div class="phone-item-sub">CMT221 · Due Friday</div>
                       </div>
-                      <span class="phone-chip">4d</span>
+                      <span class="priority-chip priority-normal">Normal</span>
                     </div>
                   </div>
                 </div>
@@ -233,11 +256,14 @@
                 <div class="phone-panel" data-phone-panel="timetable" hidden>
                   <div class="phone-header-row">
                     <span class="phone-panel-title">Timetable</span>
-                    <span class="week-pill">Mon · W10</span>
+                    <div class="phone-header-chips">
+                      <span class="mini-tool-pill">Free Together</span>
+                      <span class="mini-tool-pill">QR Share</span>
+                    </div>
                   </div>
                   <div class="phone-day-strip" aria-hidden="true">
-                    <span class="is-today">M</span>
-                    <span>T</span>
+                    <span>M</span>
+                    <span class="is-today">T</span>
                     <span>W</span>
                     <span>T</span>
                     <span>F</span>
@@ -248,83 +274,99 @@
                       <div class="sched-card is-cancelled">
                         <div class="sched-top">
                           <span class="sched-code">MAT181</span>
-                          <span class="override-badge badge-cancelled">Cancelled</span>
+                          <span class="override-badge badge-cancelled">Cancelled · DND skipped</span>
                         </div>
                         <div class="sched-sub">Calculus I · Tutorial</div>
                       </div>
                     </div>
                     <div class="sched-item">
                       <span class="sched-time">10:00</span>
-                      <div class="sched-card">
+                      <div class="sched-card sched-card-course" style="--course-accent: #60a5fa;">
                         <div class="sched-top">
                           <span class="sched-code">CPT113</span>
-                          <span class="override-badge badge-online">Online</span>
+                          <span class="override-badge badge-online">Online · Merged DND</span>
                         </div>
-                        <div class="sched-sub">Programming · Webex</div>
+                        <div class="sched-sub">Programming · Webex · Lecture</div>
                       </div>
                     </div>
                     <div class="sched-item">
-                      <span class="sched-time">14:00</span>
-                      <div class="sched-card">
+                      <span class="sched-time">12:00</span>
+                      <div class="sched-card sched-card-course" style="--course-accent: #a78bfa;">
                         <div class="sched-top">
                           <span class="sched-code">CST131</span>
-                          <span class="override-badge badge-moved">Moved</span>
+                          <span class="override-badge badge-moved">Moved · Studio</span>
                         </div>
-                        <div class="sched-sub">Computer Org · DK F</div>
+                        <div class="sched-sub">Computer Org · DK F · Custom chip</div>
                       </div>
                     </div>
                     <div class="sched-item">
                       <span class="sched-time">16:00</span>
-                      <div class="sched-card">
+                      <div class="sched-card sched-card-course" style="--course-accent: #34d399;">
                         <div class="sched-top">
                           <span class="sched-code">LSP300</span>
-                          <span class="override-badge badge-neutral">Normal</span>
+                          <span class="override-badge badge-neutral">Template</span>
                         </div>
-                        <div class="sched-sub">Academic English · H24</div>
+                        <div class="sched-sub">Academic English · H24 · Seminar</div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <!-- Exams Tab -->
+                <!-- Exams Tab (Smart Exam Hub) -->
                 <div class="phone-panel" data-phone-panel="exams" hidden>
                   <div class="phone-header-row">
-                    <span class="phone-panel-title">Exams</span>
+                    <span class="phone-panel-title">Smart Exam Hub</span>
                     <span class="lock-pill">
                       <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                         <rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect>
                         <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path>
                       </svg>
-                      Locked
+                      Merged · 2 Timetables
                     </span>
                   </div>
 
                   <div class="phone-exam-badge-row">
-                    <span class="angka-badge">Angka Giliran · 70412</span>
+                    <span class="angka-badge">Main Sem · AG 70412</span>
+                    <span class="angka-badge">Minor · AG 70412</span>
                   </div>
 
-                  <div class="phone-card phone-exam-card">
+                  <div class="phone-card phone-exam-card exam-coloured" style="--exam-accent: #60a5fa; --exam-tint: rgba(96, 165, 250, 0.16);">
                     <div class="phone-exam-top">
-                      <span class="sched-code">CPT113</span>
+                      <div class="exam-code-group">
+                        <span class="exam-course-pill">CPT113</span>
+                        <span class="exam-tt-tag">Main Sem</span>
+                      </div>
                       <span class="seat-chip">Seat 42</span>
                     </div>
                     <div class="phone-card-title">Programming Methodology</div>
                     <div class="phone-card-meta">Thu, 11 Feb · 09:00 – 11:30</div>
-                    <div class="phone-exam-hall">Dewan Tuanku Syed Putra (Hall A)</div>
+                    <div class="phone-exam-hall">Dewan Tuanku Syed Putra (Hall A · Split 70001–70600)</div>
                   </div>
 
-                  <div class="phone-card phone-exam-card">
+                  <div class="phone-card phone-exam-card exam-coloured" style="--exam-accent: #a78bfa; --exam-tint: rgba(167, 139, 250, 0.16);">
                     <div class="phone-exam-top">
-                      <span class="sched-code">MAT181</span>
+                      <div class="exam-code-group">
+                        <span class="exam-course-pill">MAT181</span>
+                        <span class="exam-tt-tag">Main Sem</span>
+                      </div>
                       <span class="seat-chip">Seat 118</span>
                     </div>
                     <div class="phone-card-title">Calculus I</div>
                     <div class="phone-card-meta">Mon, 15 Feb · 14:30 – 17:00</div>
-                    <div class="phone-exam-hall">Dewan Peperiksaan Utama</div>
+                    <div class="phone-exam-hall">Dewan Peperiksaan Utama (Zone B)</div>
                   </div>
 
-                  <div class="phone-callout">
-                    Exam PDFs and index numbers are imported once USM releases them mid-semester.
+                  <div class="phone-card phone-exam-card exam-coloured" style="--exam-accent: #34d399; --exam-tint: rgba(52, 211, 153, 0.16);">
+                    <div class="phone-exam-top">
+                      <div class="exam-code-group">
+                        <span class="exam-course-pill">PSY101</span>
+                        <span class="exam-tt-tag">Minor</span>
+                      </div>
+                      <span class="seat-chip">Seat 19</span>
+                    </div>
+                    <div class="phone-card-title">Introductory Psychology</div>
+                    <div class="phone-card-meta">Thu, 18 Feb · 09:00 – 11:00</div>
+                    <div class="phone-exam-hall">Dewan Kuliah SK1 · Auto-DND enabled</div>
                   </div>
                 </div>
 
@@ -332,7 +374,7 @@
                 <div class="phone-panel" data-phone-panel="calendar" hidden>
                   <div class="phone-header-row">
                     <span class="phone-panel-title">December 2026</span>
-                    <span class="lunar-header-pill">农历 冬月</span>
+                    <span class="lunar-header-pill">农历 冬月 · Decoupled</span>
                   </div>
                   <div class="cal-weekdays" aria-hidden="true">
                     <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
@@ -342,7 +384,7 @@
                   </div>
                   <div class="cal-legend">
                     <span><i class="cal-dot dot-amber"></i> Academic</span>
-                    <span><i class="cal-dot dot-rose"></i> 农历 / Festival</span>
+                    <span><i class="cal-dot dot-rose"></i> 农历 / 14 Feb standalone</span>
                   </div>
                 </div>
               </div>
@@ -379,7 +421,287 @@
               </nav>
             </div>
           </div>
-          <p class="preview-caption">Interactive preview · Tap the scenic themes below to update the <code>My Timetable</code> pill live</p>
+          <p class="preview-caption">Interactive preview · Switch tabs or tap a scenic theme below to update the <code>My Timetable</code> pill live</p>
+        </div>
+      </section>
+
+      <!-- Interactive Android Home Screen Widgets Showcase -->
+      <section class="section" id="widgets">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Android Home Screen Widgets</p>
+            <h2 class="section-title">Full-card flowing widgets, built natively</h2>
+          </div>
+          <p class="section-note">
+            All three sizes (<code>4×1</code>, <code>2×2</code>, and <code>4×2</code>) run as unified full-card scenic surfaces with subtle ambient drift across all 17 scenic themes and 14 festive scenes.
+          </p>
+        </div>
+
+        <!-- Interactive Widget Controls -->
+        <div class="widget-toolbar" aria-label="Android widget customisation controls">
+          <div class="widget-control-group">
+            <span class="widget-control-label">Backdrop</span>
+            <div class="segmented" role="group" aria-label="Widget backdrop style">
+              <button type="button" class="seg-btn is-active" data-widget-backdrop="scenic" aria-pressed="true">Scenic</button>
+              <button type="button" class="seg-btn" data-widget-backdrop="mono" aria-pressed="false">Monochrome</button>
+            </div>
+          </div>
+
+          <div class="widget-control-group" id="widget-theme-group">
+            <span class="widget-control-label">Scenic Theme</span>
+            <div class="segmented segmented-wrap" role="group" aria-label="Widget scenic theme">
+              <button type="button" class="seg-btn is-active" data-widget-theme="wisteria" aria-pressed="true">Wisteria Bloom</button>
+              <button type="button" class="seg-btn" data-widget-theme="sakura" aria-pressed="false">Sakura Breeze</button>
+              <button type="button" class="seg-btn" data-widget-theme="aurora" aria-pressed="false">Aurora Borealis</button>
+              <button type="button" class="seg-btn" data-widget-theme="snow-mountain" aria-pressed="false">Snow Mountain</button>
+            </div>
+          </div>
+
+          <div class="widget-control-group">
+            <span class="widget-control-label">Surface</span>
+            <div class="segmented" role="group" aria-label="Widget surface material">
+              <button type="button" class="seg-btn is-active" data-widget-surface="solid" aria-pressed="true">Solid</button>
+              <button type="button" class="seg-btn" data-widget-surface="glass" aria-pressed="false">Glass</button>
+              <button type="button" class="seg-btn" data-widget-surface="translucent" aria-pressed="false">Translucent</button>
+            </div>
+          </div>
+
+          <div class="widget-control-group">
+            <span class="widget-control-label">Mode Preview</span>
+            <div class="segmented segmented-wrap" role="group" aria-label="Widget schedule mode preview">
+              <button type="button" class="seg-btn is-active" data-widget-mode="ongoing" aria-pressed="true">Ongoing (NOW)</button>
+              <button type="button" class="seg-btn" data-widget-mode="tomorrow" aria-pressed="false">Tomorrow Rollover</button>
+              <button type="button" class="seg-btn" data-widget-mode="exam" aria-pressed="false">Exam Week</button>
+              <button type="button" class="seg-btn" data-widget-mode="festive" aria-pressed="false">Festive</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated Android Launcher Wallpaper Stage -->
+        <div
+          class="widget-stage"
+          id="widget-stage"
+          data-backdrop="scenic"
+          data-theme-scene="wisteria"
+          data-surface="solid"
+          data-mode="ongoing"
+        >
+          <div class="widget-stage-grid">
+            <!-- Left Column: 4x1 + 4x2 -->
+            <div class="widget-col-wide">
+              <!-- 4x1 Scenic Bar -->
+              <div class="widget-slot">
+                <div class="widget-slot-head">
+                  <span class="widget-size-tag">4×1</span>
+                  <span class="widget-size-name">Scenic Bar</span>
+                  <span class="widget-size-hint">Single-glance status &amp; next session</span>
+                </div>
+                <div class="aw-card aw-4x1" id="aw-4x1" aria-live="polite">
+                  <div class="aw-backdrop" aria-hidden="true">
+                    <div class="aw-scenic-layer aw-drift-a" data-aw-art></div>
+                    <div class="aw-scenic-layer aw-drift-b" data-aw-art-alt></div>
+                    <div class="aw-scrim"></div>
+                  </div>
+                  <div class="aw-content" id="aw-4x1-content"></div>
+                </div>
+              </div>
+
+              <!-- 4x2 Scrollable Day Schedule -->
+              <div class="widget-slot">
+                <div class="widget-slot-head">
+                  <span class="widget-size-tag">4×2</span>
+                  <span class="widget-size-name">Scrollable Day Schedule</span>
+                  <span class="widget-size-hint">Full day agenda · Scroll inside card</span>
+                </div>
+                <div class="aw-card aw-4x2" id="aw-4x2" aria-live="polite">
+                  <div class="aw-backdrop" aria-hidden="true">
+                    <div class="aw-scenic-layer aw-drift-a" data-aw-art></div>
+                    <div class="aw-scenic-layer aw-drift-b" data-aw-art-alt></div>
+                    <div class="aw-scrim"></div>
+                  </div>
+                  <div class="aw-content" id="aw-4x2-content"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: 2x2 Scrollable Glance + Spec Footnote -->
+            <div class="widget-col-square">
+              <div class="widget-slot">
+                <div class="widget-slot-head">
+                  <span class="widget-size-tag">2×2</span>
+                  <span class="widget-size-name">Scrollable Glance</span>
+                  <span class="widget-size-hint">Compact square · Zero truncation</span>
+                </div>
+                <div class="aw-card aw-2x2" id="aw-2x2" aria-live="polite">
+                  <div class="aw-backdrop" aria-hidden="true">
+                    <div class="aw-scenic-layer aw-drift-a" data-aw-art></div>
+                    <div class="aw-scenic-layer aw-drift-b" data-aw-art-alt></div>
+                    <div class="aw-scrim"></div>
+                  </div>
+                  <div class="aw-content" id="aw-2x2-content"></div>
+                </div>
+              </div>
+
+              <div class="widget-meta-panel">
+                <p class="widget-meta-title">Native Android XML Precision</p>
+                <p class="widget-meta-copy">
+                  Rendered natively on-device with crisp typography, seamless header-to-body alignment (fixing MagicOS notches), clean <code>Tomorrow</code> badge spacing on <code>2×2</code>, past-class visibility toggles, and Follow App / Dark / Light modes.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lock-Screen Wallpaper Studio v2 & Offline Portability -->
+      <section class="section" id="studio">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Wallpaper Studio v2 &amp; Offline Portability</p>
+            <h2 class="section-title">Designed for your lock screen and your friends</h2>
+          </div>
+          <p class="section-note">
+            Export lock-screen safe wallpapers, find overlapping free windows with coursemates, and share timetables peer-to-peer—100% offline.
+          </p>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left: Interactive Lock-Screen Wallpaper Studio v2 -->
+          <article class="studio-card studio-wallpaper-card">
+            <div class="studio-card-head">
+              <div>
+                <p class="eyebrow">Lock-Screen Wallpaper Studio v2</p>
+                <h3>Top-28% clock safe-zone templates</h3>
+                <p class="studio-desc">
+                  Every template reserves the top 28% for your Android lock-screen clock and date—exporting high-resolution weekly timetables or dedicated Exam Week posters cleanly.
+                </p>
+              </div>
+            </div>
+
+            <div class="studio-controls">
+              <div class="segmented segmented-wrap" role="group" aria-label="Wallpaper template selector">
+                <button type="button" class="seg-btn is-active" data-wp-template="scenic-glass" aria-pressed="true">Scenic Glass</button>
+                <button type="button" class="seg-btn" data-wp-template="editorial" aria-pressed="false">Editorial Poster</button>
+                <button type="button" class="seg-btn" data-wp-template="compact" aria-pressed="false">Compact Agenda</button>
+              </div>
+              <button type="button" class="toggle-chip" id="wp-exam-toggle" aria-pressed="false">
+                <span class="toggle-chip-dot" aria-hidden="true"></span>
+                <span>Exam Week Poster</span>
+              </button>
+            </div>
+
+            <div class="lockscreen-stage">
+              <div class="lockscreen-phone" id="lockscreen-phone" data-wp-template="scenic-glass" data-wp-exam="false">
+                <div class="lockscreen-bg" aria-hidden="true"></div>
+
+                <!-- Top 28% Clock Safe Zone -->
+                <div class="lockscreen-safezone">
+                  <span class="safezone-badge">Top 28% Clock Safe Zone</span>
+                  <div class="lockscreen-clock-date">Tuesday, 29 Dec</div>
+                  <div class="lockscreen-clock-time">09:41</div>
+                </div>
+
+                <!-- Dynamic Wallpaper Content (Bottom 72%) -->
+                <div class="lockscreen-poster" id="lockscreen-poster" aria-live="polite"></div>
+
+                <div class="lockscreen-homebar" aria-hidden="true"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right: Stacked Social & Offline Portability Cards -->
+          <div class="studio-side-stack">
+            <!-- Compare Schedules ("Free Together") -->
+            <article class="studio-card">
+              <div class="studio-inline-head">
+                <div>
+                  <p class="eyebrow">Compare Schedules</p>
+                  <h3>"Free Together" overlap finder</h3>
+                </div>
+                <div class="segmented" role="group" aria-label="Compare day preview">
+                  <button type="button" class="seg-btn is-active" data-compare-day="tue" aria-pressed="true">Tue</button>
+                  <button type="button" class="seg-btn" data-compare-day="thu" aria-pressed="false">Thu</button>
+                </div>
+              </div>
+              <p class="studio-desc">
+                Stack your timetable against a friend's imported schedule to spot shared free windows for lunch or group study—calculated instantaneously on-device.
+              </p>
+
+              <div class="compare-visual" id="compare-visual" aria-live="polite">
+                <!-- Populated cleanly by app.js -->
+              </div>
+            </article>
+
+            <!-- 100% Offline QR Timetable Sharing -->
+            <article class="studio-card">
+              <div class="qr-card-layout">
+                <div class="qr-copy">
+                  <p class="eyebrow">100% Offline QR Sharing</p>
+                  <h3>Scan live or import a gallery screenshot</h3>
+                  <p class="studio-desc">
+                    Export any timetable into a compact offline QR code. Friends can scan it with the live camera or pick a shared screenshot from their gallery—no servers, no links.
+                  </p>
+                  <div class="qr-badges">
+                    <span class="qr-pill">Live Camera</span>
+                    <span class="qr-pill">Gallery Screenshot</span>
+                    <span class="qr-pill qr-pill-privacy">
+                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M8 1.8 13.2 4v3.8c0 3.1-2.1 5.6-5.2 6.4C4.9 13.4 2.8 10.9 2.8 7.8V4L8 1.8z"></path>
+                      </svg>
+                      <code>Angka Giliran</code> auto-stripped
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Crisp Stylised Offline QR Graphic -->
+                <div class="qr-preview-box" aria-label="Illustrative offline timetable QR code">
+                  <svg viewBox="0 0 84 84" width="96" height="96" class="qr-svg" aria-hidden="true">
+                    <rect width="84" height="84" rx="10" fill="currentColor" fill-opacity="0.06" />
+                    <!-- Finder Patterns -->
+                    <rect x="8" y="8" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
+                    <rect x="14" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
+                    <rect x="56" y="8" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
+                    <rect x="62" y="14" width="8" height="8" rx="1.5" fill="currentColor" />
+                    <rect x="8" y="56" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="3" />
+                    <rect x="14" y="62" width="8" height="8" rx="1.5" fill="currentColor" />
+                    <!-- Data Modules -->
+                    <g fill="currentColor">
+                      <rect x="34" y="9" width="5" height="5" rx="1" />
+                      <rect x="42" y="9" width="5" height="5" rx="1" />
+                      <rect x="34" y="17" width="5" height="5" rx="1" />
+                      <rect x="46" y="17" width="5" height="5" rx="1" />
+                      <rect x="38" y="25" width="5" height="5" rx="1" />
+                      <rect x="9" y="34" width="5" height="5" rx="1" />
+                      <rect x="18" y="34" width="5" height="5" rx="1" />
+                      <rect x="26" y="38" width="5" height="5" rx="1" />
+                      <rect x="9" y="44" width="5" height="5" rx="1" />
+                      <rect x="20" y="46" width="5" height="5" rx="1" />
+                      <rect x="56" y="34" width="5" height="5" rx="1" />
+                      <rect x="64" y="34" width="5" height="5" rx="1" />
+                      <rect x="72" y="38" width="5" height="5" rx="1" />
+                      <rect x="58" y="46" width="5" height="5" rx="1" />
+                      <rect x="69" y="48" width="5" height="5" rx="1" />
+                      <rect x="35" y="56" width="5" height="5" rx="1" />
+                      <rect x="44" y="56" width="5" height="5" rx="1" />
+                      <rect x="54" y="58" width="5" height="5" rx="1" />
+                      <rect x="64" y="58" width="5" height="5" rx="1" />
+                      <rect x="72" y="64" width="5" height="5" rx="1" />
+                      <rect x="35" y="66" width="5" height="5" rx="1" />
+                      <rect x="46" y="68" width="5" height="5" rx="1" />
+                      <rect x="58" y="70" width="5" height="5" rx="1" />
+                      <rect x="68" y="72" width="5" height="5" rx="1" />
+                    </g>
+                    <!-- Centre SmartTym Pivot Emblem -->
+                    <rect x="34" y="34" width="16" height="16" rx="4" class="qr-centre-bg" />
+                    <polygon points="37.9,39.3 37.8,39.5 44,43.4 44.3,43" fill="currentColor" />
+                    <polygon points="48.4,38.2 48.3,38.1 39.8,43 40.1,43.4" fill="currentColor" />
+                    <circle cx="42" cy="42" r="1.1" fill="currentColor" />
+                  </svg>
+                  <span class="qr-caption">Offline Payload</span>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -388,10 +710,10 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Live 2D Canvas Engine</p>
-            <h2 class="section-title">Scenic timetables, rendered live</h2>
+            <h2 class="section-title">17 Scenic Themes &amp; 14 Festive Scenes</h2>
           </div>
           <p class="section-note">
-            Previewing <strong>6 of 17 scenic themes</strong> included in SmartTym. Tap any card to apply it to the phone preview above.
+            Previewing <strong>6 of 17 scenic themes</strong> rendered live in 2D. Tap any card to apply it to the phone preview above.
           </p>
         </div>
 
@@ -401,19 +723,8 @@
             <div class="scenic-overlay">
               <div class="scenic-pill-mini">Active</div>
               <div class="scenic-meta">
-                <span class="scenic-name">Snow Peak</span>
+                <span class="scenic-name">Snow Mountain</span>
                 <span class="scenic-sub">Main Semester</span>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" class="scenic-card" data-scenic="golden-sunrise" aria-pressed="false">
-            <canvas class="scenic-canvas" data-canvas-theme="golden-sunrise" aria-hidden="true"></canvas>
-            <div class="scenic-overlay">
-              <div class="scenic-pill-mini">Preview</div>
-              <div class="scenic-meta">
-                <span class="scenic-name">Golden Sunrise</span>
-                <span class="scenic-sub">Morning Lectures</span>
               </div>
             </div>
           </button>
@@ -429,24 +740,35 @@
             </div>
           </button>
 
-          <button type="button" class="scenic-card" data-scenic="solar-system" aria-pressed="false">
-            <canvas class="scenic-canvas" data-canvas-theme="solar-system" aria-hidden="true"></canvas>
+          <button type="button" class="scenic-card" data-scenic="sakura" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="sakura" aria-hidden="true"></canvas>
             <div class="scenic-overlay">
               <div class="scenic-pill-mini">Preview</div>
               <div class="scenic-meta">
-                <span class="scenic-name">Solar System</span>
-                <span class="scenic-sub">Orbital Rhythm</span>
+                <span class="scenic-name">Sakura Breeze</span>
+                <span class="scenic-sub">Soft Focus</span>
               </div>
             </div>
           </button>
 
-          <button type="button" class="scenic-card" data-scenic="point-nemo" aria-pressed="false">
-            <canvas class="scenic-canvas" data-canvas-theme="point-nemo" aria-hidden="true"></canvas>
+          <button type="button" class="scenic-card" data-scenic="aurora" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="aurora" aria-hidden="true"></canvas>
             <div class="scenic-overlay">
               <div class="scenic-pill-mini">Preview</div>
               <div class="scenic-meta">
-                <span class="scenic-name">Point Nemo</span>
-                <span class="scenic-sub">Deep Focus</span>
+                <span class="scenic-name">Aurora Borealis</span>
+                <span class="scenic-sub">Night Revision</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="golden-sunrise" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="golden-sunrise" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
+                <span class="scenic-name">Golden Sunrise</span>
+                <span class="scenic-sub">Morning Lectures</span>
               </div>
             </div>
           </button>
@@ -457,32 +779,62 @@
               <div class="scenic-pill-mini">Preview</div>
               <div class="scenic-meta">
                 <span class="scenic-name">Moonlit Night</span>
-                <span class="scenic-sub">Late Revision</span>
+                <span class="scenic-sub">Calm Evenings</span>
               </div>
             </div>
           </button>
         </div>
       </section>
 
-      <!-- Compact Feature Bento Grid -->
+      <!-- Upgraded Feature Bento Grid -->
       <section class="section" id="features">
         <div class="section-head">
           <div>
             <p class="eyebrow">Built With Restraint</p>
-            <h2 class="section-title">Everything a semester needs, nothing noisy</h2>
+            <h2 class="section-title">Everything a semester needs, zero noise</h2>
           </div>
         </div>
 
         <div class="bento-grid">
+          <article class="bento-card bento-card-wide">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <h3>100% Offline · Zero Account · Zero Firebase</h3>
+            <p>
+              SmartTym runs completely on-device with zero Firebase SDKs, zero cloud tracking, and zero login walls. All timetables, exams, tasks, and templates stay strictly on your phone with instant local JSON backup and restore.
+            </p>
+          </article>
+
           <article class="bento-card">
             <div class="bento-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
-                <path d="M3 9h18M9 9v11"></path>
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                <line x1="2" y1="2" x2="22" y2="22"></line>
               </svg>
             </div>
-            <h3>USM Timetable &amp; Overrides</h3>
-            <p>Quick setup, multiple timetables with 2D scenic cards, and one-tap Cancelled, Moved, Online, or Extra session overrides.</p>
+            <h3>Auto-Vibrate / DND Focus Mode</h3>
+            <p>
+              Automatically silences your phone during classes and exams—intelligently merging back-to-back sessions while skipping breaks, public holidays, and cancelled slots.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+                <path d="M6 12h7"></path>
+                <circle cx="17" cy="12" r="1.5"></circle>
+              </svg>
+            </div>
+            <h3>Android 16 Live Updates</h3>
+            <p>
+              Native <code>Notification.ProgressStyle</code> status-bar and lock-screen progress chip tracks your ongoing class or exam in real time without unlocking your phone.
+            </p>
           </article>
 
           <article class="bento-card bento-card-wide">
@@ -492,10 +844,25 @@
                 <path d="M14 2v6h6M8 13h8M8 17h5"></path>
               </svg>
             </div>
-            <h3>USM Exam PDF &amp; <code>Angka Giliran</code></h3>
-            <p>Auto-imports official USM exam timetable PDFs, matches your split hall via index number, locks dates safely, and tracks seat numbers.</p>
+            <h3>Smart Exam Hub &amp; Multi-Timetable Merging</h3>
+            <p>
+              Auto-imports official USM exam PDFs and displays course-coloured exam cards (left accent bar + tinted course pill) visually merged across multiple timetables, complete with per-timetable <code>Angka Giliran</code> split-hall and seat matching.
+            </p>
             <p class="bento-note">
               USM typically releases the official exam PDF and index numbers (<code>Angka Giliran</code>) around mid-semester—set up your classes on day one and import your exam PDF whenever it drops.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                <path d="M3 9h18M9 9v11"></path>
+              </svg>
+            </div>
+            <h3>Personalisation &amp; Academic Depth</h3>
+            <p>
+              Preferred Name greetings, user-saved Schedule Templates, reusable custom session-type chips, Task Priority (<code>Low</code> / <code>Normal</code> / <code>High</code>), and one-tap Cancelled, Moved, Online, or Extra overrides.
             </p>
           </article>
 
@@ -505,40 +872,23 @@
                 <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
               </svg>
             </div>
-            <h3>Festive &amp; Lunar Calendar (农历)</h3>
-            <p>Optional 农历 dates (with exact 闰月 leap-month support), full-screen festive backdrops, and 12:00 AM festive greetings.</p>
+            <h3>Festive Scenes &amp; Lunar Calendar (农历)</h3>
+            <p>
+              14 full-screen Festive Scenes, midnight 12:00 AM greetings, and decoupled Lunar Calendar Dates (exact 闰月 leap-month support) plus Chinese Festivals with standalone <code>14 Feb</code>.
+            </p>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
-            <h3>Offline-First &amp; Private</h3>
-            <p>All schedules, tasks, and exams stay strictly on your phone with one-tap JSON backup and restore.</p>
-          </article>
-
-          <article class="bento-card">
+          <article class="bento-card bento-card-muted">
             <div class="bento-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
                 <path d="M21 3v5h-5"></path>
               </svg>
             </div>
-            <h3>Built-In Self-Updater</h3>
-            <p>Download here once—SmartTym notifies you inside the app and installs every future update automatically.</p>
-          </article>
-
-          <article class="bento-card bento-card-muted">
-            <div class="bento-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 7v5l3 2"></path>
-              </svg>
-            </div>
-            <h3>Other Universities (Roadmap)</h3>
-            <p>Native USM Academic Calendar and Exam PDF parsing is live today, while dedicated support for other universities is <strong>still in development</strong> (manual timetable creation works anywhere).</p>
+            <h3>Self-Updater &amp; Multi-University Ready</h3>
+            <p>
+              Download once—SmartTym notifies you inside the app and installs future updates directly. Native USM Academic Calendar &amp; Exam PDF parsing is live today, while manual timetables work for any university.
+            </p>
           </article>
         </div>
       </section>
@@ -564,14 +914,14 @@
             <h3>Allow from this source</h3>
             <p>Open the downloaded APK and tap <strong>Allow from this source</strong> (<em>Install unknown apps</em>) for your browser.</p>
             <p class="step-reassure">
-              If Play Protect asks to verify, tap <strong>More details → Install anyway</strong>—SmartTym is independently signed by the developer and runs 100% offline.
+              If Play Protect asks to verify, tap <strong>More details → Install anyway</strong>—SmartTym is independently signed by the developer and runs 100% offline with zero Firebase.
             </p>
           </li>
 
           <li class="step-card">
             <span class="step-num">03</span>
             <h3>Complete the 1-minute Setup Guide</h3>
-            <p>Open SmartTym and finish your quick setup (add your Exam PDF and <code>Angka Giliran</code> later once USM releases them mid-semester). Every future update happens automatically inside the app.</p>
+            <p>Open SmartTym, set your Preferred Name, and finish your quick setup (add your Exam PDF and <code>Angka Giliran</code> later once USM releases them mid-semester). Every future update happens inside the app.</p>
           </li>
         </ol>
       </section>
@@ -583,16 +933,16 @@
             <div>
               <p class="eyebrow">Latest Release</p>
               <div class="changelog-title-row">
-                <h2 id="changelog-title">SmartTym v1.2.2</h2>
-                <span class="version-pill" id="changelog-tag">v1.2.2</span>
+                <h2 id="changelog-title">SmartTym Latest</h2>
+                <span class="version-pill" id="changelog-tag">latest</span>
               </div>
-              <p class="changelog-meta" id="changelog-date">Published 27 Dec 2026</p>
+              <p class="changelog-meta" id="changelog-date">Checking latest release…</p>
             </div>
             <div class="changelog-links">
               <a
                 id="changelog-release-link"
                 class="btn-ghost btn-sm"
-                href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.2.2"
+                href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/latest"
                 target="_blank"
                 rel="noopener"
               >
@@ -622,12 +972,12 @@
     <footer class="footer">
       <div class="footer-inner">
         <p class="footer-left">
-          <strong>SmartTym</strong> · Built independently for Universiti Sains Malaysia (USM) students.
+          <strong>SmartTym</strong> · Built independently for Universiti Sains Malaysia (USM) students. 100% offline.
         </p>
         <div class="footer-links">
           <a href="https://github.com/AlexanderXI0904/Smarttym-releases/releases" target="_blank" rel="noopener">All Releases</a>
           <a href="https://github.com/AlexanderXI0904/Smarttym-releases" target="_blank" rel="noopener">GitHub</a>
-          <span class="footer-tag" id="footer-version">v1.2.2</span>
+          <span class="footer-tag" id="footer-version">latest</span>
         </div>
       </div>
     </footer>

@@ -9,7 +9,7 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------------- Theme Toggle (Warm Obsidian / Crisp Paper) ---------------- */
+  /* ---------------- Theme Toggle (Monochrome Dark / Light) ---------------- */
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -207,7 +207,6 @@
   /* ---------------- December 2026 Calendar Grid with 农历 Labels ---------------- */
   const calGrid = document.getElementById("phone-cal-grid");
   if (calGrid) {
-    // Dec 2026 starts on Tuesday (1 leading muted day: Mon 30 Nov)
     const entries = [
       { d: 30, lunar: "廿二", muted: true },
       { d: 1, lunar: "廿三" }, { d: 2, lunar: "廿四" }, { d: 3, lunar: "廿五" },
@@ -219,7 +218,7 @@
       { d: 19, lunar: "十一" }, { d: 20, lunar: "十二" }, { d: 21, lunar: "冬至", festival: true },
       { d: 22, lunar: "十四" }, { d: 23, lunar: "十五" }, { d: 24, lunar: "十六" },
       { d: 25, lunar: "圣诞", festival: true }, { d: 26, lunar: "十八" }, { d: 27, lunar: "十九" },
-      { d: 28, lunar: "二十", today: true }, { d: 29, lunar: "廿一" }, { d: 30, lunar: "廿二" },
+      { d: 28, lunar: "二十" }, { d: 29, lunar: "廿一", today: true }, { d: 30, lunar: "廿二" },
       { d: 31, lunar: "跨年", academic: true },
       { d: 1, lunar: "元旦", muted: true }, { d: 2, lunar: "廿五", muted: true }, { d: 3, lunar: "廿六", muted: true }
     ];
@@ -248,6 +247,548 @@
     calGrid.appendChild(frag);
   }
 
+  /* ==========================================================================
+     INTERACTIVE ANDROID HOME SCREEN WIDGET SHOWCASE (4x1, 2x2, 4x2)
+     ========================================================================== */
+  const widgetStage = document.getElementById("widget-stage");
+  const widgetThemeGroup = document.getElementById("widget-theme-group");
+  const aw4x1Content = document.getElementById("aw-4x1-content");
+  const aw2x2Content = document.getElementById("aw-2x2-content");
+  const aw4x2Content = document.getElementById("aw-4x2-content");
+
+  const WIDGET_SVG_THEMES = {
+    wisteria: {
+      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wis-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e1338"/>
+            <stop offset="52%" stop-color="#3f2568"/>
+            <stop offset="100%" stop-color="#6c4598"/>
+          </linearGradient>
+          <radialGradient id="wis-glow" cx="76%" cy="28%" r="48%">
+            <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#e9d5ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#wis-bg)"/>
+        <rect width="400" height="220" fill="url(#wis-glow)"/>
+        <rect width="400" height="10" fill="#231426"/>
+        <g fill="#a78bfa" fill-opacity="0.65">
+          <ellipse cx="268" cy="36" rx="14" ry="26"/><ellipse cx="298" cy="54" rx="16" ry="38"/>
+          <ellipse cx="332" cy="42" rx="15" ry="30"/><ellipse cx="366" cy="60" rx="18" ry="44"/>
+          <ellipse cx="234" cy="26" rx="11" ry="18"/>
+        </g>
+        <g fill="#ddd6fe" fill-opacity="0.55">
+          <circle cx="272" cy="58" r="7"/><circle cx="296" cy="84" r="8"/><circle cx="334" cy="72" r="7"/>
+          <circle cx="364" cy="96" r="9"/><circle cx="312" cy="116" r="4"/><circle cx="252" cy="96" r="3.5"/>
+          <circle cx="196" cy="144" r="3"/><circle cx="132" cy="168" r="2.8"/>
+        </g>
+      </svg>`,
+      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="wis-alt" cx="30%" cy="72%" r="55%">
+            <stop offset="0%" stop-color="#c084fc" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#3b1d60" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#wis-alt)"/>
+        <g fill="#f3e8ff" fill-opacity="0.45">
+          <ellipse cx="286" cy="74" rx="6" ry="3.2" transform="rotate(-24 286 74)"/>
+          <ellipse cx="344" cy="114" rx="5.5" ry="2.8" transform="rotate(18 344 114)"/>
+          <ellipse cx="218" cy="130" rx="5" ry="2.6" transform="rotate(-12 218 130)"/>
+        </g>
+      </svg>`
+    },
+    sakura: {
+      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sak-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34192a"/>
+            <stop offset="54%" stop-color="#763554"/>
+            <stop offset="100%" stop-color="#c06c84"/>
+          </linearGradient>
+          <radialGradient id="sak-sun" cx="80%" cy="32%" r="44%">
+            <stop offset="0%" stop-color="#ffe4e6" stop-opacity="0.36"/>
+            <stop offset="100%" stop-color="#ffe4e6" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#sak-bg)"/>
+        <rect width="400" height="220" fill="url(#sak-sun)"/>
+        <path d="M400 32 Q325 46 258 84" stroke="#3b1925" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g fill="#fbcfe8" fill-opacity="0.72">
+          <circle cx="352" cy="40" r="14"/><circle cx="322" cy="54" r="12"/><circle cx="290" cy="68" r="11"/>
+          <circle cx="264" cy="84" r="9"/><circle cx="378" cy="54" r="13"/>
+        </g>
+        <g fill="#fdf2f8" fill-opacity="0.68">
+          <ellipse cx="220" cy="112" rx="5.5" ry="2.8" transform="rotate(-22 220 112)"/>
+          <ellipse cx="164" cy="150" rx="5" ry="2.6" transform="rotate(20 164 150)"/>
+          <ellipse cx="302" cy="136" rx="4.5" ry="2.4" transform="rotate(-32 302 136)"/>
+          <ellipse cx="104" cy="76" rx="4" ry="2.2" transform="rotate(14 104 76)"/>
+        </g>
+      </svg>`,
+      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sak-alt" cx="24%" cy="68%" r="54%">
+            <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#4c1d32" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#sak-alt)"/>
+      </svg>`
+    },
+    aurora: {
+      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="aur-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#06121e"/>
+            <stop offset="56%" stop-color="#0b2436"/>
+            <stop offset="100%" stop-color="#103647"/>
+          </linearGradient>
+          <linearGradient id="aur-ribbon" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0"/>
+            <stop offset="32%" stop-color="#34d399" stop-opacity="0.58"/>
+            <stop offset="66%" stop-color="#38bdf8" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#aur-bg)"/>
+        <path d="M-20 92 Q90 36 205 78 T420 56 L420 122 Q295 148 195 106 T-20 132 Z" fill="url(#aur-ribbon)"/>
+        <path d="M0 220 L0 170 L84 138 L156 164 L248 122 L336 154 L400 134 L400 220 Z" fill="#07131e" fill-opacity="0.88"/>
+        <g fill="#e2e8f0" fill-opacity="0.72">
+          <circle cx="52" cy="34" r="1.4"/><circle cx="128" cy="24" r="1.1"/><circle cx="242" cy="30" r="1.3"/>
+          <circle cx="330" cy="22" r="1.5"/><circle cx="372" cy="48" r="1.1"/>
+        </g>
+      </svg>`,
+      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aur-alt" cx="64%" cy="34%" r="52%">
+            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#06121e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#aur-alt)"/>
+      </svg>`
+    },
+    "snow-mountain": {
+      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="snw-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#14233b"/>
+            <stop offset="56%" stop-color="#29466b"/>
+            <stop offset="100%" stop-color="#537499"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#snw-bg)"/>
+        <circle cx="326" cy="52" r="16" fill="#f1f5f9" fill-opacity="0.78"/>
+        <circle cx="326" cy="52" r="30" fill="#e2e8f0" fill-opacity="0.14"/>
+        <path d="M0 220 L0 162 L106 116 L184 152 L272 82 L352 140 L400 112 L400 220 Z" fill="#1b314d" fill-opacity="0.82"/>
+        <path d="M138 220 L272 72 L346 150 L400 120 L400 220 Z" fill="#101f33"/>
+        <path d="M272 72 L302 106 L282 99 L270 112 L254 101 L236 114 Z" fill="#f8fafc" fill-opacity="0.92"/>
+        <g fill="#ffffff" fill-opacity="0.75">
+          <circle cx="72" cy="56" r="1.8"/><circle cx="146" cy="36" r="1.4"/><circle cx="212" cy="64" r="1.6"/>
+          <circle cx="364" cy="84" r="1.5"/><circle cx="118" cy="98" r="1.3"/><circle cx="312" cy="120" r="1.7"/>
+        </g>
+      </svg>`,
+      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="snw-alt" cx="78%" cy="24%" r="54%">
+            <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.26"/>
+            <stop offset="100%" stop-color="#14233b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#snw-alt)"/>
+      </svg>`
+    }
+  };
+
+  const WIDGET_MODES = {
+    ongoing: {
+      barBadge: "NOW · CPT113",
+      barRight: "42m left",
+      barTitle: "Programming Methodology",
+      barSub: "10:00 – 12:00 · DK U · Lecture · Auto-DND",
+      barProgress: 65,
+      glanceBadge: "NOW",
+      scheduleBadge: "Ongoing · 4 today",
+      rows: [
+        { time: "08:00", code: "MAT181", title: "Calculus I", meta: "DK A · Tutorial", badge: "Done", color: "#94a3b8", past: true },
+        { time: "10:00", code: "CPT113", title: "Programming Methodology", meta: "DK U · Lecture · Auto-DND", badge: "NOW", color: "#60a5fa", now: true },
+        { time: "14:00", code: "CST131", title: "Computer Organisation", meta: "DK F · Studio", badge: "2h", color: "#a78bfa" },
+        { time: "16:00", code: "LSP300", title: "Academic English", meta: "H24 · Seminar", badge: "1h", color: "#34d399" }
+      ]
+    },
+    tomorrow: {
+      barBadge: "Tomorrow · Wed",
+      barRight: "First class",
+      barTitle: "MAT181 · Calculus I",
+      barSub: "08:00 – 10:00 · DK A · Lecture",
+      barProgress: 0,
+      glanceBadge: "Tomorrow",
+      scheduleBadge: "Tomorrow · 4 classes",
+      rows: [
+        { time: "08:00", code: "MAT181", title: "Calculus I", meta: "DK A · Lecture", badge: "First", color: "#a78bfa" },
+        { time: "11:00", code: "CPT113", title: "Programming Lab", meta: "Lab 3 · Practical", badge: "Lab", color: "#60a5fa" },
+        { time: "15:00", code: "CMT221", title: "Database Systems", meta: "Webex · Online", badge: "Online", color: "#38bdf8" },
+        { time: "17:00", code: "LSP300", title: "Writing Clinic", meta: "H24 · Workshop", badge: "1h", color: "#34d399" }
+      ]
+    },
+    exam: {
+      barBadge: "EXAM · In 2 days",
+      barRight: "Seat 42",
+      barTitle: "CPT113 · DTSP Hall A",
+      barSub: "Thu, 11 Feb · 09:00 – 11:30 · AG 70412",
+      barProgress: 0,
+      glanceBadge: "Exam Week",
+      scheduleBadge: "Exam Hub · 3 papers",
+      rows: [
+        { time: "11 Feb", code: "CPT113", title: "Programming Methodology", meta: "DTSP Hall A · Main Sem · AG 70412", badge: "Seat 42", color: "#60a5fa", now: true },
+        { time: "15 Feb", code: "MAT181", title: "Calculus I", meta: "DPU Zone B · Main Sem · AG 70412", badge: "Seat 118", color: "#a78bfa" },
+        { time: "18 Feb", code: "PSY101", title: "Introductory Psychology", meta: "DKSK 1 · Minor · Auto-DND", badge: "Seat 19", color: "#34d399" }
+      ]
+    },
+    festive: {
+      barBadge: "农历新年 · Festive",
+      barRight: "Holiday",
+      barTitle: "新春快乐 · Happy Lunar New Year",
+      barSub: "Public Holiday · No classes today · Auto-DND skipped",
+      barProgress: 0,
+      glanceBadge: "农历新年",
+      scheduleBadge: "Festive Scene · Holiday",
+      festiveBanner: {
+        title: "新春快乐 · 丙午年",
+        sub: "Public holiday active — Auto-DND pauses automatically."
+      },
+      rows: [
+        { time: "Mon", code: "MAT181", title: "Classes resume · Calculus I", meta: "08:00 · DK A · Week 11", badge: "Next", color: "#fbbf24" },
+        { time: "Mon", code: "CPT113", title: "Programming Methodology", meta: "10:00 · DK U · Lecture", badge: "2h", color: "#60a5fa" }
+      ]
+    }
+  };
+
+  const widgetState = {
+    backdrop: "scenic",
+    theme: "wisteria",
+    surface: "solid",
+    mode: "ongoing"
+  };
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function namespaceSvgIds(svgMarkup, suffix) {
+    return svgMarkup
+      .replace(/id="([^"]+)"/g, `id="$1-${suffix}"`)
+      .replace(/url\(#([^)]+)\)/g, `url(#$1-${suffix})`);
+  }
+
+  function renderWidgetArt() {
+    const art = WIDGET_SVG_THEMES[widgetState.theme] || WIDGET_SVG_THEMES.wisteria;
+    document.querySelectorAll("[data-aw-art]").forEach((node, idx) => {
+      node.innerHTML = namespaceSvgIds(art.primary, `p${idx}`);
+    });
+    document.querySelectorAll("[data-aw-art-alt]").forEach((node, idx) => {
+      node.innerHTML = namespaceSvgIds(art.alt, `a${idx}`);
+    });
+  }
+
+  function renderWidgetContents() {
+    const data = WIDGET_MODES[widgetState.mode] || WIDGET_MODES.ongoing;
+
+    // 4x1 Scenic Bar
+    if (aw4x1Content) {
+      aw4x1Content.textContent = "";
+      const head = el("div", "aw-head");
+      const badge = el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.barBadge);
+      const right = el("span", "aw-pill", data.barRight);
+      head.append(badge, right);
+
+      const main = el("div", "aw-bar-main");
+      const copy = el("div", "aw-bar-copy");
+      copy.append(
+        el("div", "aw-bar-title", data.barTitle),
+        el("div", "aw-bar-sub", data.barSub)
+      );
+      main.appendChild(copy);
+      aw4x1Content.append(head, main);
+
+      if (data.barProgress > 0) {
+        const prog = el("div", "aw-progress");
+        const fill = document.createElement("span");
+        fill.style.width = `${data.barProgress}%`;
+        prog.appendChild(fill);
+        aw4x1Content.appendChild(prog);
+      }
+    }
+
+    // 2x2 Scrollable Glance
+    if (aw2x2Content) {
+      aw2x2Content.textContent = "";
+      const head = el("div", "aw-head");
+      head.append(
+        el("span", "aw-tt-label", "My Timetable"),
+        el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.glanceBadge)
+      );
+
+      const scroll = el("div", "aw-scroll");
+      if (data.festiveBanner) {
+        const box = el("div", "aw-festive-box");
+        box.append(
+          el("div", "aw-festive-title", data.festiveBanner.title),
+          el("div", "aw-festive-sub", data.festiveBanner.sub)
+        );
+        scroll.appendChild(box);
+      }
+      data.rows.forEach((r) => {
+        const row = el("div", `aw-row${r.past ? " is-past" : ""}${r.now ? " is-now" : ""}`);
+        const bar = el("span", "aw-accent-bar");
+        bar.style.setProperty("--row-color", r.color);
+        const body = el("div", "aw-row-body");
+        body.append(
+          el("div", "aw-row-title", `${r.code} · ${r.time}`),
+          el("div", "aw-row-meta", r.meta)
+        );
+        row.append(bar, body, el("span", "aw-row-badge", r.badge));
+        scroll.appendChild(row);
+      });
+      aw2x2Content.append(head, scroll);
+    }
+
+    // 4x2 Scrollable Day Schedule
+    if (aw4x2Content) {
+      aw4x2Content.textContent = "";
+      const head = el("div", "aw-head");
+      head.append(
+        el("span", "aw-tt-label", "My Timetable · Sem 1 Week 10"),
+        el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.scheduleBadge)
+      );
+
+      const scroll = el("div", "aw-scroll");
+      if (data.festiveBanner) {
+        const box = el("div", "aw-festive-box");
+        box.append(
+          el("div", "aw-festive-title", data.festiveBanner.title),
+          el("div", "aw-festive-sub", data.festiveBanner.sub)
+        );
+        scroll.appendChild(box);
+      }
+      data.rows.forEach((r) => {
+        const row = el("div", `aw-row${r.past ? " is-past" : ""}${r.now ? " is-now" : ""}`);
+        const bar = el("span", "aw-accent-bar");
+        bar.style.setProperty("--row-color", r.color);
+        const time = el("span", "aw-row-time", r.time);
+        const body = el("div", "aw-row-body");
+        body.append(
+          el("div", "aw-row-title", `${r.code} · ${r.title}`),
+          el("div", "aw-row-meta", r.meta)
+        );
+        row.append(bar, time, body, el("span", "aw-row-badge", r.badge));
+        scroll.appendChild(row);
+      });
+      aw4x2Content.append(head, scroll);
+    }
+  }
+
+  function syncWidgetStage() {
+    if (!widgetStage) return;
+    widgetStage.setAttribute("data-backdrop", widgetState.backdrop);
+    widgetStage.setAttribute("data-theme-scene", widgetState.theme);
+    widgetStage.setAttribute("data-surface", widgetState.surface);
+    widgetStage.setAttribute("data-mode", widgetState.mode);
+    if (widgetThemeGroup) {
+      widgetThemeGroup.classList.toggle("is-disabled", widgetState.backdrop === "mono");
+    }
+    renderWidgetArt();
+    renderWidgetContents();
+  }
+
+  function bindSegmented(selector, attr, onSelect) {
+    const btns = document.querySelectorAll(selector);
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute(attr);
+        if (!val) return;
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        onSelect(val);
+      });
+    });
+  }
+
+  bindSegmented("[data-widget-backdrop]", "data-widget-backdrop", (val) => {
+    widgetState.backdrop = val;
+    syncWidgetStage();
+  });
+  bindSegmented("[data-widget-theme]", "data-widget-theme", (val) => {
+    widgetState.theme = val;
+    syncWidgetStage();
+  });
+  bindSegmented("[data-widget-surface]", "data-widget-surface", (val) => {
+    widgetState.surface = val;
+    syncWidgetStage();
+  });
+  bindSegmented("[data-widget-mode]", "data-widget-mode", (val) => {
+    widgetState.mode = val;
+    syncWidgetStage();
+  });
+
+  syncWidgetStage();
+
+  /* ==========================================================================
+     LOCK-SCREEN WALLPAPER STUDIO V2 & COMPARE SCHEDULES ("FREE TOGETHER")
+     ========================================================================== */
+  const lockscreenPhone = document.getElementById("lockscreen-phone");
+  const lockscreenPoster = document.getElementById("lockscreen-poster");
+  const wpExamToggle = document.getElementById("wp-exam-toggle");
+
+  const wpState = {
+    template: "scenic-glass",
+    examMode: false
+  };
+
+  const WP_WEEKLY_ITEMS = [
+    { code: "CPT113", time: "10:00 – 12:00", name: "Programming Methodology · DK U", color: "#60a5fa" },
+    { code: "CST131", time: "14:00 – 16:00", name: "Computer Organisation · DK F", color: "#a78bfa" },
+    { code: "LSP300", time: "16:00 – 17:00", name: "Academic English · H24", color: "#34d399" }
+  ];
+
+  const WP_EXAM_ITEMS = [
+    { code: "CPT113", time: "11 Feb · 09:00", name: "DTSP Hall A · Seat 42 · AG 70412", color: "#60a5fa" },
+    { code: "MAT181", time: "15 Feb · 14:30", name: "DPU Zone B · Seat 118 · AG 70412", color: "#a78bfa" },
+    { code: "PSY101", time: "18 Feb · 09:00", name: "DKSK 1 · Seat 19 · Minor", color: "#34d399" }
+  ];
+
+  function renderWallpaperStudio() {
+    if (!lockscreenPhone || !lockscreenPoster) return;
+    lockscreenPhone.setAttribute("data-wp-template", wpState.template);
+    lockscreenPhone.setAttribute("data-wp-exam", String(wpState.examMode));
+
+    const items = wpState.examMode ? WP_EXAM_ITEMS : WP_WEEKLY_ITEMS;
+    const headingTitle = wpState.examMode ? "Exam Week Poster" : "My Timetable · Sem 1";
+    const headingSub = wpState.template === "editorial"
+      ? "Editorial"
+      : wpState.template === "compact"
+        ? "Compact"
+        : "Scenic Glass";
+
+    lockscreenPoster.textContent = "";
+    const head = el("div", "wp-poster-head");
+    head.append(
+      el("span", "wp-poster-title", headingTitle),
+      el("span", "wp-poster-sub", headingSub)
+    );
+    lockscreenPoster.appendChild(head);
+
+    items.forEach((item) => {
+      const card = el("div", "wp-card");
+      card.style.setProperty("--wp-color", item.color);
+      const top = el("div", "wp-card-top");
+      top.append(
+        el("span", "wp-code", item.code),
+        el("span", "wp-time", item.time)
+      );
+      card.append(top, el("div", "wp-name", item.name));
+      lockscreenPoster.appendChild(card);
+    });
+  }
+
+  bindSegmented("[data-wp-template]", "data-wp-template", (val) => {
+    wpState.template = val;
+    renderWallpaperStudio();
+  });
+
+  if (wpExamToggle) {
+    wpExamToggle.addEventListener("click", () => {
+      wpState.examMode = !wpState.examMode;
+      wpExamToggle.classList.toggle("is-active", wpState.examMode);
+      wpExamToggle.setAttribute("aria-pressed", String(wpState.examMode));
+      renderWallpaperStudio();
+    });
+  }
+
+  renderWallpaperStudio();
+
+  // Compare Schedules ("Free Together") Interactive Day Switcher
+  const compareVisual = document.getElementById("compare-visual");
+  const COMPARE_DAYS = {
+    tue: {
+      you: [
+        { left: 0, width: 20, label: "MAT181" },
+        { left: 20, width: 20, label: "CPT113" },
+        { left: 60, width: 20, label: "CST131" }
+      ],
+      friend: [
+        { left: 10, width: 30, label: "CMT221" },
+        { left: 60, width: 20, label: "LSP300" }
+      ],
+      free: [
+        { left: 40, width: 20, label: "Free · 2h" },
+        { left: 80, width: 20, label: "Free · 2h" }
+      ],
+      pills: ["12:00 – 14:00 · Free Together (2h)", "16:00 – 18:00 · Free Together (2h)"]
+    },
+    thu: {
+      you: [
+        { left: 0, width: 20, label: "CPT113" },
+        { left: 50, width: 30, label: "Lab 3" }
+      ],
+      friend: [
+        { left: 0, width: 20, label: "PSY101" },
+        { left: 60, width: 20, label: "CST131" }
+      ],
+      free: [
+        { left: 20, width: 30, label: "Free · 3h" },
+        { left: 80, width: 20, label: "Free · 2h" }
+      ],
+      pills: ["10:00 – 13:00 · Free Together (3h)", "16:00 – 18:00 · Free Together (2h)"]
+    }
+  };
+
+  function renderCompareDay(dayKey) {
+    if (!compareVisual) return;
+    const d = COMPARE_DAYS[dayKey] || COMPARE_DAYS.tue;
+    compareVisual.textContent = "";
+
+    const axis = el("div", "compare-axis");
+    ["", "08:00", "10:00", "12:00", "14:00", "16:00"].forEach((t) => {
+      axis.appendChild(el("span", "", t));
+    });
+    compareVisual.appendChild(axis);
+
+    function makeTrackRow(label, blocks, isFreeRow) {
+      const row = el("div", "compare-row");
+      row.appendChild(el("span", "compare-who", label));
+      const track = el("div", "compare-track");
+      blocks.forEach((b) => {
+        const block = el("div", isFreeRow ? "compare-free-slot" : "compare-busy", b.label);
+        block.style.left = `${b.left}%`;
+        block.style.width = `${b.width}%`;
+        track.appendChild(block);
+      });
+      row.appendChild(track);
+      return row;
+    }
+
+    compareVisual.append(
+      makeTrackRow("You", d.you, false),
+      makeTrackRow("Aiman", d.friend, false),
+      makeTrackRow("Match", d.free, true)
+    );
+
+    const summary = el("div", "compare-summary");
+    d.pills.forEach((text) => summary.appendChild(el("span", "free-pill", text)));
+    compareVisual.appendChild(summary);
+  }
+
+  bindSegmented("[data-compare-day]", "data-compare-day", renderCompareDay);
+  renderCompareDay("tue");
+
   /* ---------------- 2D Scenic Canvas Engine (6 Themes + Live Phone Pill) ---------------- */
   let activeScenic = "snow-peak";
 
@@ -261,7 +802,6 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Alpine twilight moon
     const moonX = w * 0.8;
     const moonY = h * 0.26;
     const moonR = Math.min(h * 0.13, 10);
@@ -274,7 +814,6 @@
     ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Far ridge
     ctx.fillStyle = "rgba(30, 50, 77, 0.72)";
     ctx.beginPath();
     ctx.moveTo(0, h);
@@ -289,7 +828,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Foreground sharp alpine peak
     ctx.fillStyle = "#132236";
     ctx.beginPath();
     ctx.moveTo(w * 0.34, h);
@@ -300,7 +838,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Crisp snow cap
     ctx.fillStyle = "rgba(241, 245, 249, 0.90)";
     ctx.beginPath();
     ctx.moveTo(w * 0.68, h * 0.30);
@@ -312,7 +849,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Left slope
     ctx.fillStyle = "rgba(15, 28, 46, 0.85)";
     ctx.beginPath();
     ctx.moveTo(0, h);
@@ -323,7 +859,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Brisk falling snow (6s loop)
     ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
     for (let i = 0; i < 14; i++) {
       const speed = i % 2 === 0 ? 1 : 2;
@@ -362,7 +897,6 @@
     ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Layered horizon ridges
     ctx.fillStyle = "rgba(93, 50, 68, 0.78)";
     ctx.beginPath();
     ctx.moveTo(0, h);
@@ -394,12 +928,10 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Dark-wood trellis beam
     const beamH = 5.5;
     ctx.fillStyle = "#23161f";
     ctx.fillRect(0, 0, w, beamH);
 
-    // Cascading lavender & deep-violet racemes
     const violetPalette = ["#5b21b6", "#7c3aed", "#a78bfa", "#ddd6fe", "#f3e8ff"];
     const racemeCount = 7;
     for (let i = 0; i < racemeCount; i++) {
@@ -431,7 +963,6 @@
       }
     }
 
-    // Drifting violet petals
     ctx.fillStyle = "rgba(233, 213, 255, 0.76)";
     for (let i = 0; i < 8; i++) {
       const px = (((i * 0.21) + Math.sin(tau + i) * 0.06 + (1 - p)) % 1 + 1) % 1 * w;
@@ -446,92 +977,105 @@
     }
   }
 
-  function drawSolarSystem(ctx, w, h, t) {
-    const tau = (t / 18) * 2 * Math.PI;
+  function drawSakura(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
+    const p = (t / 6) % 1;
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#0e131f");
-    bg.addColorStop(0.5, "#182032");
-    bg.addColorStop(1, "#222a40");
+    bg.addColorStop(0, "#351a2c");
+    bg.addColorStop(0.54, "#743655");
+    bg.addColorStop(1, "#be6f86");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    const cx = w * 0.8;
-    const cy = h * 0.5;
-    const baseR = Math.min(h * 0.38, 32);
-    const radii = [baseR * 0.65, baseR * 1.15, baseR * 1.72];
-    const speeds = [3, 2, 1];
-    const dotColors = ["#93c5fd", "#fdba74", "#fcd34d"];
-    const dotRadii = [2.6, 3.2, 3.0];
+    // Branch
+    ctx.strokeStyle = "rgba(56, 22, 34, 0.85)";
+    ctx.lineWidth = Math.max(2, h * 0.032);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(w * 1.02, h * 0.14);
+    ctx.quadraticCurveTo(w * 0.78, h * 0.24, w * 0.56, h * 0.44);
+    ctx.stroke();
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-    ctx.lineWidth = 0.9;
-    radii.forEach((r, i) => {
+    // Blossom clusters
+    const clusters = [
+      [0.88, 0.18, 0.08], [0.76, 0.26, 0.07], [0.64, 0.36, 0.065], [0.94, 0.30, 0.07]
+    ];
+    clusters.forEach(([rx, ry, rr], idx) => {
+      const sway = Math.sin(tau + idx) * 2.2;
+      ctx.fillStyle = idx % 2 === 0 ? "rgba(251, 207, 232, 0.82)" : "rgba(249, 168, 212, 0.75)";
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const angle = tau * speeds[i] + i * 2.1;
-      const dx = cx + Math.cos(angle) * r;
-      const dy = cy + Math.sin(angle) * r;
-      ctx.fillStyle = dotColors[i];
-      ctx.beginPath();
-      ctx.arc(dx, dy, dotRadii[i], 0, Math.PI * 2);
+      ctx.arc(w * rx + sway, h * ry, Math.min(w, h) * rr, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Central sun dot
-    ctx.fillStyle = "rgba(251, 191, 36, 0.24)";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 4.6, 0, Math.PI * 2);
-    ctx.fill();
+    // Drifting sakura petals
+    ctx.fillStyle = "rgba(253, 242, 248, 0.82)";
+    for (let i = 0; i < 12; i++) {
+      const px = (((i * 0.17) + (1 - p) * (0.6 + (i % 3) * 0.2)) % 1 + 1) % 1 * w;
+      const py = (((i * 0.23) + p + Math.sin(tau + i) * 0.05) % 1 + 1) % 1 * (h + 8) - 4;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(tau * 1.2 + i);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 2.8, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
-  function drawPointNemo(ctx, w, h, t) {
-    const tau = (t / 6) * 2 * Math.PI;
-    const sea = ctx.createLinearGradient(0, 0, 0, h);
-    sea.addColorStop(0, "#060b18");
-    sea.addColorStop(0.56, "#0b1830");
-    sea.addColorStop(1, "#102a43");
-    ctx.fillStyle = sea;
+  function drawAurora(ctx, w, h, t) {
+    const tau = (t / 8) * 2 * Math.PI;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#05111d");
+    sky.addColorStop(0.55, "#0b2435");
+    sky.addColorStop(1, "#103748");
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    const horizonY = h * 0.62;
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    ctx.lineTo(w, horizonY);
-    ctx.stroke();
-
-    // Deep Pacific swell
-    ctx.fillStyle = "#071324";
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let s = 0; s <= 16; s++) {
-      const ratio = s / 16;
-      const x = ratio * w;
-      const y = horizonY + Math.sin(ratio * Math.PI * 2 + tau) * 2.6;
-      ctx.lineTo(x, y);
+    // Twinkling polar stars
+    for (let i = 0; i < 10; i++) {
+      const sx = w * (0.07 + ((i * 23) % 86) / 100);
+      const sy = h * (0.10 + ((i * 19) % 42) / 100);
+      const a = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(tau * 2 + i));
+      ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.lineTo(w, h);
+
+    // Flowing aurora curtain
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "rgba(52, 211, 153, 0.05)");
+    grad.addColorStop(0.35, "rgba(52, 211, 153, 0.52)");
+    grad.addColorStop(0.68, "rgba(56, 189, 248, 0.45)");
+    grad.addColorStop(1, "rgba(167, 139, 250, 0.12)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.42);
+    for (let s = 0; s <= 16; s++) {
+      const rx = s / 16;
+      const y = h * 0.34 + Math.sin(rx * Math.PI * 2.4 + tau) * h * 0.11;
+      ctx.lineTo(rx * w, y);
+    }
+    for (let s = 16; s >= 0; s--) {
+      const rx = s / 16;
+      const y = h * 0.58 + Math.sin(rx * Math.PI * 2.2 + tau + 0.8) * h * 0.09;
+      ctx.lineTo(rx * w, y);
+    }
     ctx.closePath();
     ctx.fill();
 
-    // Solitary distant buoy light
-    const bx = w * 0.78;
-    const by = horizonY + 6;
-    const pulse = 0.5 + 0.5 * Math.sin(tau * 3);
-    ctx.fillStyle = `rgba(125, 211, 252, ${(0.12 * pulse).toFixed(2)})`;
+    // Horizon silhouette
+    ctx.fillStyle = "rgba(6, 17, 29, 0.9)";
     ctx.beginPath();
-    ctx.arc(bx, by, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(224, 242, 254, 0.78)";
-    ctx.beginPath();
-    ctx.arc(bx, by, 1.8, 0, Math.PI * 2);
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.78);
+    ctx.lineTo(w * 0.24, h * 0.65);
+    ctx.lineTo(w * 0.46, h * 0.76);
+    ctx.lineTo(w * 0.72, h * 0.60);
+    ctx.lineTo(w, h * 0.74);
+    ctx.lineTo(w, h);
+    ctx.closePath();
     ctx.fill();
   }
 
@@ -544,7 +1088,6 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Twinkling stars
     for (let i = 0; i < 10; i++) {
       const sx = w * (0.08 + ((i * 29) % 72) / 100);
       const sy = h * (0.14 + ((i * 31) % 68) / 100);
@@ -555,7 +1098,6 @@
       ctx.fill();
     }
 
-    // Full moon with craters
     const mx = w * 0.8;
     const my = h * 0.4;
     const mr = Math.min(h * 0.24, 19);
@@ -582,10 +1124,10 @@
 
   const RENDERERS = {
     "snow-peak": drawSnowPeak,
-    "golden-sunrise": drawGoldenSunrise,
     wisteria: drawWisteria,
-    "solar-system": drawSolarSystem,
-    "point-nemo": drawPointNemo,
+    sakura: drawSakura,
+    aurora: drawAurora,
+    "golden-sunrise": drawGoldenSunrise,
     "moonlit-night": drawMoonlitNight
   };
 
@@ -711,7 +1253,6 @@
     ctx.lineTo(lx, ly - r);
     ctx.stroke();
 
-    // Soft glow
     const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, r * 2.2);
     glow.addColorStop(0, isLight ? "rgba(214, 62, 48, 0.16)" : "rgba(226, 76, 56, 0.26)");
     glow.addColorStop(1, "rgba(226, 76, 56, 0)");
@@ -720,13 +1261,11 @@
     ctx.arc(lx, ly, r * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lantern body
     ctx.fillStyle = isLight ? "rgba(198, 48, 42, 0.34)" : "rgba(212, 58, 48, 0.42)";
     ctx.beginPath();
     ctx.ellipse(lx, ly, r * 0.92, r * 1.12, sway * 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Caps & tassel
     ctx.fillStyle = isLight ? "rgba(184, 134, 42, 0.46)" : "rgba(244, 198, 102, 0.56)";
     ctx.fillRect(lx - r * 0.45, ly - r * 1.15, r * 0.9, 3.2);
     ctx.fillRect(lx - r * 0.45, ly + r * 1.0, r * 0.9, 3.2);
@@ -752,13 +1291,11 @@
     ctx.clearRect(0, 0, w, h);
 
     if (activeFestive === "cny") {
-      // Swaying upper lanterns
       lanterns.forEach((l) => {
         const sway = reducedMotion ? 0 : Math.sin(t * 0.9 + l.phase) * 0.14;
         drawLantern(ctx, l.x * w, l.len, l.r, sway, isLight);
       });
 
-      // Red packets & warm rising gold sparkles
       festiveParticles.forEach((p, idx) => {
         const px = (((p.x + (reducedMotion ? 0 : Math.sin(t * 0.55 + p.phase) * 0.02)) % 1) + 1) % 1 * w;
         const py = (((p.y - (reducedMotion ? 0 : t * p.speed)) % 1) + 1) % 1 * h;
@@ -781,7 +1318,6 @@
         }
       });
     } else if (activeFestive === "newyear") {
-      // Gentle upper-sky firework bursts
       fireworks.forEach((fw) => {
         const progress = reducedMotion ? 0.42 : ((t + fw.offset) % fw.period) / fw.period;
         if (progress > 0.78) return;
@@ -804,7 +1340,6 @@
         }
       });
 
-      // Rising gold sparkles
       festiveParticles.forEach((p, idx) => {
         const px = (((p.x + (reducedMotion ? 0 : p.drift * t * 0.4)) % 1) + 1) % 1 * w;
         const py = (((p.y - (reducedMotion ? 0 : t * p.speed)) % 1) + 1) % 1 * h;
@@ -865,6 +1400,7 @@
   /* ---------------- Release Data Loader & Safe Markdown Renderer ---------------- */
   const downloadCta = document.getElementById("download-cta");
   const downloadMeta = document.getElementById("download-meta");
+  const topbarVersion = document.getElementById("topbar-version");
   const changelogTitle = document.getElementById("changelog-title");
   const changelogTag = document.getElementById("changelog-tag");
   const changelogDate = document.getElementById("changelog-date");
@@ -986,6 +1522,7 @@
       downloadCta.setAttribute("href", data.downloadUrl || FALLBACK_APK_URL);
     }
     if (downloadMeta) downloadMeta.textContent = metaText;
+    if (topbarVersion) topbarVersion.textContent = tag;
     if (changelogTitle) changelogTitle.textContent = data.title || `SmartTym ${tag}`;
     if (changelogTag) changelogTag.textContent = tag;
     if (footerVersion) footerVersion.textContent = tag;
