@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.4.0",
-  "title": "SmartTym v1.4.0",
-  "publishedAt": "2026-12-28T10:06:38Z",
+  "tagName": "v1.4.1",
+  "title": "SmartTym v1.4.1",
+  "publishedAt": "2026-12-29T10:01:43Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 76922723,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.4.0/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.4.0",
-  "notes": "- Added Home Screen Widget personalisation (Scenic vs Monochrome, Solid/Glass/Translucent surface, Dark/Light override, and Dimmed vs Auto-hide past classes)\n- Added optional Preferred Name for the Home greeting\n- Added course-coloured exam cards and merged duplicate multi-timetable exams into a single card with per-timetable seat/hall details\n- Replaced hardcoded schedule presets with user-saved Schedule Templates, added reusable custom session-type chips, and added Task Priority (Low/Normal/High)\n- Stripped legacy Firebase dependencies for a lighter, 100% offline APK (preserving all existing local data)"
+  "apkSizeBytes": 76922319,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.4.1/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.4.1",
+  "notes": "- Fixed blank white `ONLINE` / status pills on the `4×2` Day Schedule widget\n- Fixed vertical letterboxing and refresh button positioning on the `4×1` Scenic Bar widget\n- Fixed `4×1` night rollover to display `Tomorrow` cleanly without repeating the start time\n- Existing users can update directly inside SmartTym."
 }
