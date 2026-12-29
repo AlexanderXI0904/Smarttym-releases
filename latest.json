@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.7.0",
-  "title": "SmartTym v1.7.0",
-  "publishedAt": "2026-12-29T17:12:39Z",
+  "tagName": "v1.7.1",
+  "title": "SmartTym v1.7.1",
+  "publishedAt": "2026-12-29T17:54:15Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 95224009,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.7.0/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.7.0",
-  "notes": "- Unified **Chinese Festivals & Lunar Calendar** into a single toggle and fixed calendar grid & agenda panel rendering for lunar dates and Chinese cultural festivals\n- Added **Alternate & Festive-Synced App Launcher Icons** (5 base styles plus automatic holiday-decorated icons synced with Public Holidays and Chinese Festivals)\n- Added **Material You** system wallpaper accent (Android 12+), **Pick Accent from Photo**, **6 One-Tap Course Colour Palettes**, and **Custom Photo Scenic Backdrops** per timetable (with adjustable blur & scrim across app, wallpapers, and widgets)\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 95920546,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.7.1/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.7.1",
+  "notes": "- Added **Built-In Study / Focus Timer** (Pomodoro, Deep Work & custom timers linked to any course or deadline, with Auto-Silence integration and live lock-screen countdown on Android 15 and Android 16)\n- Added **Android Quick Settings Tile** showing your next or ongoing class in the notification shade with a 1-tap Auto-Silence toggle\n- Added **Global Offline Spotlight Search** to instantly find courses, venues, lecturers, exam halls, seat numbers, tasks, and holidays\n- Added **Long-Press Launcher Shortcuts** (`Add Deadline`, `Focus Timer`, `Scan QR`, `Exams`) synced across all base and holiday app icons\n- Existing users can update directly inside SmartTym."
 }
