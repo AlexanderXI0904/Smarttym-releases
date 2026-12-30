@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.7.2",
-  "title": "SmartTym v1.7.2",
-  "publishedAt": "2026-12-30T05:30:37Z",
+  "tagName": "v1.8.0",
+  "title": "SmartTym v1.8.0",
+  "publishedAt": "2026-12-30T11:47:16Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 101469723,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.7.2/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.7.2",
-  "notes": "- Consolidated Share Timetable (QR / JSON) and Import Timetable (QR / JSON), removed scattered buttons, and kept Full App Backup strictly JSON\n- Standardised Chinese typography to Kaiti (`LXGW WenKai Lite`), trimmed APK size significantly, and redesigned all 13 festive launcher icons alongside a clean transparent pin default icon\n- Fixed Compare Schedules vertical scrolling, auto-dismissing action snackbars, portrait custom photo EXIF orientation, custom-photo widget flicker, Quick Settings tile long-press routing, Spotlight Search keyboard clearance, and Material You widget accent sync\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 108176308,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.8.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.8.0",
+  "notes": "- Added full **Simplified Chinese (`简体中文`)** language support alongside English, with a one-time Setup Guide picker, live Settings switcher, Kaiti Chinese typography, and localised Android home-screen widgets\n- Redesigned all **14 festive visual scenes** and all **13 festive launcher icons** built on SmartTym's signature black pin base (Santa hat & snow, CNY red packet & firecrackers, ketupat, Malaysia flag & hibiscus, diya, and full Chinese festival pack)\n- Combined **Export Schedule** (editorial Portrait & Landscape PDF with Chinese font support + `.ics` calendar export) directly below Import Timetable, and added an interactive **Custom Photo pan, zoom & rotate editor**\n- Fixed swiped ongoing class notifications reappearing, aligned all class reminders strictly with moved/cancelled/temporary schedule overrides, removed duplicate actions, and fixed duplicate course codes on PDF-imported exam cards\n- Existing users can update directly inside SmartTym."
 }
