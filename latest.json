@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.7.1",
-  "title": "SmartTym v1.7.1",
-  "publishedAt": "2026-12-29T17:54:15Z",
+  "tagName": "v1.7.2",
+  "title": "SmartTym v1.7.2",
+  "publishedAt": "2026-12-30T05:30:37Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 95920546,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.7.1/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.7.1",
-  "notes": "- Added **Built-In Study / Focus Timer** (Pomodoro, Deep Work & custom timers linked to any course or deadline, with Auto-Silence integration and live lock-screen countdown on Android 15 and Android 16)\n- Added **Android Quick Settings Tile** showing your next or ongoing class in the notification shade with a 1-tap Auto-Silence toggle\n- Added **Global Offline Spotlight Search** to instantly find courses, venues, lecturers, exam halls, seat numbers, tasks, and holidays\n- Added **Long-Press Launcher Shortcuts** (`Add Deadline`, `Focus Timer`, `Scan QR`, `Exams`) synced across all base and holiday app icons\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 101469723,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.7.2/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.7.2",
+  "notes": "- Consolidated Share Timetable (QR / JSON) and Import Timetable (QR / JSON), removed scattered buttons, and kept Full App Backup strictly JSON\n- Standardised Chinese typography to Kaiti (`LXGW WenKai Lite`), trimmed APK size significantly, and redesigned all 13 festive launcher icons alongside a clean transparent pin default icon\n- Fixed Compare Schedules vertical scrolling, auto-dismissing action snackbars, portrait custom photo EXIF orientation, custom-photo widget flicker, Quick Settings tile long-press routing, Spotlight Search keyboard clearance, and Material You widget accent sync\n- Existing users can update directly inside SmartTym."
 }
