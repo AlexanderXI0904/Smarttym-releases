@@ -1,8 +1,9 @@
-/* SmartTym — Exact Monochrome Design System + v1.6.1 Showcase */
+/* SmartTym — Exact Monochrome Design System + v1.9.0 Showcase */
 :root {
   color-scheme: dark;
   --font-sans: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Google Sans Code", "Google Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-kaiti: "KaiTi", "STKaiti", "LXGW WenKai", "Kaiti SC", serif;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -79,6 +80,41 @@
 
   --shadow-phone: 0 28px 70px rgba(0, 0, 0, 0.62), 0 0 0 1px #2f2f2f;
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.34);
+}
+
+/* True OLED Pure Black Mode (#000000) */
+[data-theme="oled"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-elevated: #0a0a0a;
+  --bg-surface: #0a0a0a;
+  --bg-hover: #141414;
+  --bg-glass: rgba(0, 0, 0, 0.88);
+
+  --border: #1f1f1f;
+  --border-strong: rgba(255, 255, 255, 0.32);
+
+  --text: #f5f5f5;
+  --text-secondary: #9aa0a6;
+  --text-muted: #767b80;
+
+  --cta-bg: #ffffff;
+  --cta-text: #000000;
+  --cta-hover: #f1f3f4;
+
+  --accent: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-border: rgba(255, 255, 255, 0.22);
+
+  --jade: #86efac;
+  --jade-soft: rgba(134, 239, 172, 0.12);
+  --rose: #f2b8b5;
+  --rose-soft: rgba(242, 184, 181, 0.14);
+  --sky: #c9d1d9;
+  --sky-soft: rgba(255, 255, 255, 0.08);
+
+  --shadow-phone: 0 28px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px #1f1f1f;
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.65);
 }
 
 /* Monochrome Light Mode (_googleTonalLight) */
@@ -345,8 +381,42 @@ a {
   border-color: var(--border-strong);
 }
 
-[data-theme="dark"] .icon-sun { display: block; }
-[data-theme="dark"] .icon-moon { display: none; }
+.oled-btn {
+  appearance: none;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+}
+
+.oled-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.oled-btn.is-active {
+  background: #000000;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.zh {
+  font-family: var(--font-kaiti);
+  font-weight: 500;
+}
+
+[data-theme="dark"] .icon-sun,
+[data-theme="oled"] .icon-sun { display: block; }
+[data-theme="dark"] .icon-moon,
+[data-theme="oled"] .icon-moon { display: none; }
 [data-theme="light"] .icon-sun { display: none; }
 [data-theme="light"] .icon-moon { display: block; }
 
@@ -748,17 +818,51 @@ a {
   line-height: 1.2;
 }
 
-.phone-live-pill {
+.phone-live-time {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 500;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+.sched-now-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -1px 0;
+}
+
+.sched-now-tag {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--rose);
+  width: 38px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.sched-now-rule {
+  position: relative;
+  flex: 1;
+  height: 1.5px;
+  background: var(--rose);
+  border-radius: 999px;
+}
+
+.sched-now-rule::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rose);
 }
 
 .phone-stats-row {
@@ -2688,6 +2792,67 @@ a {
   border: 1px solid var(--accent-border);
   color: var(--text-secondary) !important;
   font-size: 0.83rem !important;
+}
+
+.sky-ribbon {
+  margin-top: 14px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, #3b2d5c 0%, #c87b58 22%, #3a86c8 48%, #d98245 72%, #0c1428 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.sky-stop {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.palette-dots {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.palette-dots i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.pin-strip {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pin-chip {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pin-tint) 28%, transparent);
+}
+
+.pin-chip::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pin-tint);
+  opacity: 0.92;
 }
 
 /* Install Steps */

@@ -6,7 +6,7 @@
   <title>SmartTym — Offline Timetable, Widgets &amp; Exam Companion for USM</title>
   <meta
     name="description"
-    content="Download SmartTym for Android. A refined, 100% offline, zero-Firebase timetable, flowing Android widgets, Lock-Screen Wallpaper Studio, exam PDF importer, and lunar calendar companion built for Universiti Sains Malaysia (USM)."
+    content="Download SmartTym v1.9.0 for Android. A 100% offline, zero-Firebase timetable with Living Sky, English & Simplified Chinese, True OLED Black, flowing Android widgets, Wallpaper Studio, and exam PDF hub for USM."
   />
   <meta name="theme-color" content="#121212" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,7 +20,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121212'/%3E%3Cg fill='%23FFFFFF'%3E%3Cpolygon points='15.65,21.22 15.27,21.82 39.89,37.41 40.91,35.78'/%3E%3Cpolygon points='57.41,16.92 57.08,16.34 23.43,35.77 24.34,37.35'/%3E%3Ccircle cx='32' cy='32' r='2.65'/%3E%3C/g%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css?v=1.6.1-r2" />
+  <link rel="stylesheet" href="styles.css?v=1.9.0" />
 </head>
 <body>
   <!-- Full-screen subtle festive ambient backdrop -->
@@ -39,7 +39,7 @@
             </g>
           </svg>
           <span class="brand-name">SmartTym</span>
-          <span class="brand-version" id="topbar-version" aria-label="Latest version">latest</span>
+          <span class="brand-version" id="topbar-version" aria-label="Latest version">v1.9.0</span>
         </a>
 
         <nav class="topbar-nav" aria-label="Section links">
@@ -55,9 +55,20 @@
 
           <div class="segmented" role="group" aria-label="Festive backdrop preview">
             <button type="button" class="seg-btn is-active" data-festive-btn="classic" aria-pressed="true">Classic</button>
-            <button type="button" class="seg-btn" data-festive-btn="cny" aria-pressed="false">农历新年</button>
+            <button type="button" class="seg-btn" data-festive-btn="cny" aria-pressed="false"><span class="zh" lang="zh-Hans">农历新年</span></button>
             <button type="button" class="seg-btn" data-festive-btn="newyear" aria-pressed="false">New Year</button>
           </div>
+
+          <button
+            type="button"
+            class="oled-btn"
+            id="oled-toggle"
+            aria-pressed="false"
+            aria-label="Toggle True OLED Pure Black mode"
+            title="Toggle True OLED Pure Black (#000000)"
+          >
+            OLED
+          </button>
 
           <button
             type="button"
@@ -119,14 +130,14 @@
             quietly in order.
           </h1>
           <p class="hero-subtitle">
-            A calm, 100% offline Android timetable, flowing home-screen widgets, Lock-Screen Wallpaper Studio, exam PDF hub, and lunar calendar companion for Malaysian university life. Zero accounts, zero Firebase, and zero ads.
+            A calm, 100% offline Android timetable with Living Sky (<span class="zh" lang="zh-Hans">实时天色</span>), bilingual English &amp; <span class="zh" lang="zh-Hans">简体中文</span>, True OLED Black, flicker-free home-screen widgets, Wallpaper Studio, and exam PDF hub. Zero accounts, zero Firebase, and zero ads.
           </p>
 
           <div class="cta-row">
             <a
               id="download-cta"
               class="btn-primary"
-              href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/latest/download/SmartTym.apk"
+              href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.9.0/SmartTym.apk"
               rel="noopener"
             >
               <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -135,7 +146,7 @@
                 <path d="M4 15.8h12"></path>
               </svg>
               <span>Download SmartTym for Android</span>
-              <span class="cta-meta" id="download-meta">Latest · Android APK</span>
+              <span class="cta-meta" id="download-meta">v1.9.0 · Android APK</span>
             </a>
             <a href="#widgets" class="btn-ghost">Try Widget Studio</a>
             <a href="#install" class="btn-ghost">Install guide</a>
@@ -171,7 +182,7 @@
               <div class="phone-body">
                 <!-- Home Tab -->
                 <div class="phone-panel is-active" data-phone-panel="home">
-                  <div class="phone-home-header">
+                  <div class="phone-home-header phone-home-header-borderless">
                     <div class="phone-home-brand">
                       <svg class="phone-mini-logo" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
                         <g fill="currentColor">
@@ -182,10 +193,10 @@
                       </svg>
                       <div>
                         <div class="phone-greeting-title">Good morning, Alex</div>
-                        <div class="phone-greeting-date">Tuesday, 29 Dec · Sem 1</div>
+                        <div class="phone-greeting-date">Wednesday, 30 Dec · Sem 1</div>
                       </div>
                     </div>
-                    <span class="phone-live-pill" id="phone-header-clock">• --:--</span>
+                    <span class="phone-live-time" id="phone-header-clock">--:--</span>
                   </div>
 
                   <div class="phone-top-pills">
@@ -288,6 +299,10 @@
                         </div>
                         <div class="sched-sub">Programming · Webex · Lecture</div>
                       </div>
+                    </div>
+                    <div class="sched-now-line" aria-hidden="true">
+                      <span class="sched-now-tag">NOW</span>
+                      <span class="sched-now-rule"></span>
                     </div>
                     <div class="sched-item">
                       <span class="sched-time">12:00</span>
@@ -433,7 +448,7 @@
             <h2 class="section-title">Full-card flowing widgets, built natively</h2>
           </div>
           <p class="section-note">
-            All three sizes (<code>4×1</code>, <code>2×2</code>, and <code>4×2</code>) run as unified full-card scenic surfaces with subtle ambient drift across all 17 scenic themes and 14 festive scenes.
+            All three sizes (<code>4×1</code>, <code>2×2</code>, and <code>4×2</code>) run as smooth, flicker-free full-card surfaces across Living Sky (<span class="zh" lang="zh-Hans">实时天色</span>), 16 elevated scenics, Custom Photo, Monochrome, and 14 festive scenes.
           </p>
         </div>
 
@@ -450,7 +465,8 @@
           <div class="widget-control-group" id="widget-theme-group">
             <span class="widget-control-label">Scenic Theme</span>
             <div class="segmented segmented-wrap" role="group" aria-label="Widget scenic theme">
-              <button type="button" class="seg-btn is-active" data-widget-theme="wisteria" aria-pressed="true">Wisteria Bloom</button>
+              <button type="button" class="seg-btn is-active" data-widget-theme="living-sky" aria-pressed="true">Living Sky</button>
+              <button type="button" class="seg-btn" data-widget-theme="wisteria" aria-pressed="false">Wisteria Bloom</button>
               <button type="button" class="seg-btn" data-widget-theme="sakura" aria-pressed="false">Sakura Breeze</button>
               <button type="button" class="seg-btn" data-widget-theme="aurora" aria-pressed="false">Aurora Borealis</button>
               <button type="button" class="seg-btn" data-widget-theme="snow-mountain" aria-pressed="false">Snow Mountain</button>
@@ -482,7 +498,7 @@
           class="widget-stage"
           id="widget-stage"
           data-backdrop="scenic"
-          data-theme-scene="wisteria"
+          data-theme-scene="living-sky"
           data-surface="solid"
           data-mode="ongoing"
         >
@@ -631,7 +647,7 @@
               <div class="widget-meta-panel">
                 <p class="widget-meta-title">Tailored to Your Home Screen</p>
                 <p class="widget-meta-copy">
-                  Built for crisp readability across every Android launcher. Switch between Scenic or Monochrome backdrops, choose Solid, Glass, or Translucent surfaces, follow your app or system theme, and toggle past classes on or off.
+                  Flicker-free across every Android launcher. Switch between Living Sky (<span class="zh" lang="zh-Hans">实时天色</span>), Scenic, Custom Photo, or Monochrome backdrops, pick Solid, Glass, or Translucent surfaces, and enjoy bilingual English &amp; <span class="zh" lang="zh-Hans">简体中文</span> widget localisation.
                 </p>
               </div>
             </div>
@@ -659,7 +675,7 @@
                 <p class="eyebrow">Lock-Screen Wallpaper Studio v2</p>
                 <h3>Top-28% clock safe-zone templates</h3>
                 <p class="studio-desc">
-                  Every template reserves the top 28% for your Android lock-screen clock and date—exporting high-resolution weekly timetables or dedicated Exam Week posters cleanly.
+                  Every template reserves the top 28% for your Android lock-screen clock—now supporting Living Sky (<span class="zh" lang="zh-Hans">实时天色</span>), 16 elevated scenics, and a smooth popup Custom Photo cropper (pan, zoom, rotate).
                 </p>
               </div>
             </div>
@@ -783,10 +799,10 @@
             <article class="studio-card">
               <div class="qr-card-layout">
                 <div class="qr-copy">
-                  <p class="eyebrow">100% Offline QR Sharing</p>
-                  <h3>Scan live or import a gallery screenshot</h3>
+                  <p class="eyebrow">Unified Share &amp; Export</p>
+                  <h3>QR, JSON, Swiss-editorial PDF &amp; <code>.ics</code></h3>
                   <p class="studio-desc">
-                    Export any timetable into a compact offline QR code. Friends can scan it with the live camera or pick a shared screenshot from their gallery—no servers, no links.
+                    Share timetables offline via QR Code or JSON, export redesigned Swiss-editorial Portrait &amp; Landscape PDFs or <code>.ics</code> calendars, and keep a full JSON app backup on-device.
                   </p>
                   <div class="qr-badges">
                     <span class="qr-pill">Live Camera</span>
@@ -859,21 +875,32 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Live 2D Canvas Engine</p>
-            <h2 class="section-title">17 Scenic Themes &amp; 14 Festive Scenes</h2>
+            <h2 class="section-title">Living Sky (<span class="zh" lang="zh-Hans">实时天色</span>), 16 Elevated Scenics &amp; 14 Festive Scenes</h2>
           </div>
           <p class="section-note">
-            Previewing <strong>6 of 17 scenic themes</strong> rendered live in 2D. Tap any card to apply it to the phone preview above.
+            Previewing <strong>Living Sky</strong> and 5 of 16 upgraded classic scenics rendered live in 2D. Tap any card to apply it to the phone preview above.
           </p>
         </div>
 
         <div class="scenic-grid" role="group" aria-label="2D scenic theme previews">
-          <button type="button" class="scenic-card is-active" data-scenic="snow-peak" aria-pressed="true">
-            <canvas class="scenic-canvas" data-canvas-theme="snow-peak" aria-hidden="true"></canvas>
+          <button type="button" class="scenic-card is-active" data-scenic="living-sky" aria-pressed="true">
+            <canvas class="scenic-canvas" data-canvas-theme="living-sky" aria-hidden="true"></canvas>
             <div class="scenic-overlay">
               <div class="scenic-pill-mini">Active</div>
               <div class="scenic-meta">
+                <span class="scenic-name">Living Sky · <span class="zh" lang="zh-Hans">实时天色</span></span>
+                <span class="scenic-sub">24-Hour Equatorial Sky</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="scenic-card" data-scenic="snow-peak" aria-pressed="false">
+            <canvas class="scenic-canvas" data-canvas-theme="snow-peak" aria-hidden="true"></canvas>
+            <div class="scenic-overlay">
+              <div class="scenic-pill-mini">Preview</div>
+              <div class="scenic-meta">
                 <span class="scenic-name">Snow Mountain</span>
-                <span class="scenic-sub">Main Semester</span>
+                <span class="scenic-sub">Elevated Classic</span>
               </div>
             </div>
           </button>
@@ -911,17 +938,6 @@
             </div>
           </button>
 
-          <button type="button" class="scenic-card" data-scenic="golden-sunrise" aria-pressed="false">
-            <canvas class="scenic-canvas" data-canvas-theme="golden-sunrise" aria-hidden="true"></canvas>
-            <div class="scenic-overlay">
-              <div class="scenic-pill-mini">Preview</div>
-              <div class="scenic-meta">
-                <span class="scenic-name">Golden Sunrise</span>
-                <span class="scenic-sub">Morning Lectures</span>
-              </div>
-            </div>
-          </button>
-
           <button type="button" class="scenic-card" data-scenic="moonlit-night" aria-pressed="false">
             <canvas class="scenic-canvas" data-canvas-theme="moonlit-night" aria-hidden="true"></canvas>
             <div class="scenic-overlay">
@@ -935,11 +951,11 @@
         </div>
       </section>
 
-      <!-- Upgraded Feature Bento Grid -->
+      <!-- Upgraded Feature Bento Grid (v1.9.0) -->
       <section class="section" id="features">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Built With Restraint</p>
+            <p class="eyebrow">SmartTym v1.9.0</p>
             <h2 class="section-title">Everything a semester needs, zero noise</h2>
           </div>
         </div>
@@ -948,41 +964,85 @@
           <article class="bento-card bento-card-wide">
             <div class="bento-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <path d="m9 12 2 2 4-4"></path>
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
               </svg>
             </div>
-            <h3>100% Offline · Zero Account · Zero Firebase</h3>
+            <h3>Living Sky (<span class="zh" lang="zh-Hans">实时天色</span>) &amp; 16 Elevated Scenics</h3>
             <p>
-              SmartTym runs completely on-device with zero cloud tracking, zero analytics, and zero login walls. All timetables, exams, tasks, and templates stay strictly on your phone with instant local JSON backup and restore.
+              An equatorial 24-hour sky that shifts continuously from dawn through golden hour to starry night across app cards, Wallpaper Studio, and home-screen widgets—paired with 16 upgraded classic scenics and a smooth popup Custom Photo cropper (pan, zoom, rotate).
+            </p>
+            <div class="sky-ribbon" aria-hidden="true">
+              <span class="sky-stop">Dawn</span>
+              <span class="sky-stop">Noon</span>
+              <span class="sky-stop">Golden Hour</span>
+              <span class="sky-stop">Starry Night</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1"></path>
+                <path d="m22 22-5-10-5 10M14 18h6"></path>
+              </svg>
+            </div>
+            <h3>Bilingual English &amp; <span class="zh" lang="zh-Hans">简体中文</span></h3>
+            <p>
+              Full Simplified Chinese localisation set in Kaiti (<code>LXGW WenKai Lite</code>), complete with a one-time setup picker, live Settings switcher, and localised home-screen widgets.
             </p>
           </article>
 
           <article class="bento-card">
             <div class="bento-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                <line x1="2" y1="2" x2="22" y2="22"></line>
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
               </svg>
             </div>
-            <h3>Auto-Vibrate / DND Focus Mode</h3>
+            <h3>True OLED Black &amp; Editorial Colour</h3>
             <p>
-              Automatically silences your phone during classes and exams—intelligently merging back-to-back sessions while skipping breaks, public holidays, and cancelled slots.
+              Pure <code>#000000</code> AMOLED dark mode, custom accent brightness preservation, Material You wallpaper colour sync, and 10 curated course palettes (<em>USM Classic</em>, <em>Morandi Clay</em>, <em>Kyoto Ink</em>, <em>Oat &amp; Milk Tea</em>, <em>Vivid Academic</em>, and more).
             </p>
+            <div class="palette-dots" aria-hidden="true">
+              <i style="background:#000000;border-color:rgba(255,255,255,0.45)"></i>
+              <i style="background:#b08968"></i>
+              <i style="background:#3d5a80"></i>
+              <i style="background:#c8b6a6"></i>
+              <i style="background:#4f8ef7"></i>
+              <i style="background:#52b788"></i>
+            </div>
           </article>
 
           <article class="bento-card">
             <div class="bento-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="6" width="20" height="12" rx="6"></rect>
-                <path d="M6 12h7"></path>
-                <circle cx="17" cy="12" r="1.5"></circle>
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
               </svg>
             </div>
-            <h3>Android 16 Live Updates</h3>
+            <h3>Signature Festive Craft</h3>
             <p>
-              A native Android 16 status-bar and lock-screen progress chip tracks your ongoing class or exam in real time—without unlocking your phone.
+              13 Direction 1 watch-dial tinted-material festive launcher icons on SmartTym's black pin base (6 Malaysian public holidays + complete 7-festival Chinese pack), 14 atmospheric festive scenes, lunar calendar (<span class="zh" lang="zh-Hans">农历</span>) dates, and 00:00 greetings.
+            </p>
+            <div class="pin-strip" aria-hidden="true">
+              <span class="pin-chip" style="--pin-tint:#ef4444" title="Lunar New Year"></span>
+              <span class="pin-chip" style="--pin-tint:#22c55e" title="Hari Raya"></span>
+              <span class="pin-chip" style="--pin-tint:#f59e0b" title="Mid-Autumn"></span>
+              <span class="pin-chip" style="--pin-tint:#38bdf8" title="Merdeka"></span>
+              <span class="pin-chip" style="--pin-tint:#a855f7" title="Deepavali"></span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 1.5M9 2h6"></path>
+              </svg>
+            </div>
+            <h3>Focus Mode, Study Timer &amp; Live Updates</h3>
+            <p>
+              Built-in Study Timer, Android Quick Settings tile, automatic class/exam Auto-Silence, Android 15/16 Live Updates ongoing class notifications, Spotlight Search, live "Now" time line on Grid/Day view, and active class progress bar on Home.
             </p>
           </article>
 
@@ -993,50 +1053,26 @@
                 <path d="M14 2v6h6M8 13h8M8 17h5"></path>
               </svg>
             </div>
-            <h3>Smart Exam Hub &amp; Multi-Timetable Merging</h3>
+            <h3>Effortless Sharing &amp; Editorial PDF Export</h3>
             <p>
-              Auto-imports official USM exam PDFs and displays course-coloured exam cards (left accent bar + tinted course pill) visually merged across multiple timetables, complete with per-timetable <code>Angka Giliran</code> split-hall and seat matching.
+              Unified Share/Import (QR Code &amp; JSON), Compare Schedules free-window finder, redesigned Swiss-editorial Portrait &amp; Landscape PDF + <code>.ics</code> calendar export, Smart Exam Hub with <code>Angka Giliran</code> split-hall matching, and JSON Full App Backup.
             </p>
             <p class="bento-note">
-              USM typically releases the official exam PDF and index numbers (<code>Angka Giliran</code>) around mid-semester—set up your classes on day one and import your exam PDF whenever it drops.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
-                <path d="M3 9h18M9 9v11"></path>
-              </svg>
-            </div>
-            <h3>Personalisation &amp; Academic Depth</h3>
-            <p>
-              Preferred Name greetings, user-saved Schedule Templates, reusable custom session-type chips, Task Priority (<code>Low</code> / <code>Normal</code> / <code>High</code>), and one-tap Cancelled, Moved, Online, or Extra overrides.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
-              </svg>
-            </div>
-            <h3>Festive Scenes &amp; Lunar Calendar (农历)</h3>
-            <p>
-              14 full-screen Festive Scenes, midnight 12:00 AM greetings, and independent Lunar Calendar dates (exact 闰月 leap-month support) plus Chinese Festivals with standalone <code>14 Feb</code>.
+              100% offline with zero accounts and zero Firebase—USM exam PDFs and <code>Angka Giliran</code> index numbers can be imported seamlessly whenever they drop mid-semester.
             </p>
           </article>
 
           <article class="bento-card bento-card-muted">
             <div class="bento-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
-                <path d="M21 3v5h-5"></path>
+                <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+                <rect x="13" y="3" width="8" height="8" rx="2"></rect>
+                <rect x="3" y="13" width="18" height="8" rx="2"></rect>
               </svg>
             </div>
-            <h3>Self-Updater &amp; Multi-University Ready</h3>
+            <h3>Android Home-Screen Widgets (<code>4×1</code>, <code>2×2</code>, <code>4×2</code>)</h3>
             <p>
-              Download once—SmartTym notifies you inside the app and installs future updates directly. Native USM Academic Calendar &amp; Exam PDF parsing is live today, while manual timetables work for any university.
+              Smooth flicker-free Scenic, Living Sky, Custom Photo, and Monochrome widgets with Solid, Glass, and Translucent surfaces, long-press launcher shortcuts, and built-in in-app updates.
             </p>
           </article>
         </div>
@@ -1082,16 +1118,16 @@
             <div>
               <p class="eyebrow">Latest Release</p>
               <div class="changelog-title-row">
-                <h2 id="changelog-title">SmartTym Latest</h2>
-                <span class="version-pill" id="changelog-tag">latest</span>
+                <h2 id="changelog-title">SmartTym v1.9.0</h2>
+                <span class="version-pill" id="changelog-tag">v1.9.0</span>
               </div>
-              <p class="changelog-meta" id="changelog-date">Checking latest release…</p>
+              <p class="changelog-meta" id="changelog-date">Published 30 Dec 2026</p>
             </div>
             <div class="changelog-links">
               <a
                 id="changelog-release-link"
                 class="btn-ghost btn-sm"
-                href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/latest"
+                href="https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.9.0"
                 target="_blank"
                 rel="noopener"
               >
@@ -1110,7 +1146,11 @@
 
           <div class="changelog-body" id="changelog-notes">
             <ul>
-              <li>Loading latest release notes…</li>
+              <li>Added <strong>Living Sky (<code>实时天色</code>)</strong>, a dynamic 24-hour equatorial sky theme shifting continuously from dawn through golden hour to starry night across in-app cards, Wallpaper Studio, and home-screen widgets</li>
+              <li>Elevated all <strong>16 classic scenic themes</strong> and redesigned all <strong>13 festive launcher icons</strong> with a clean tinted-material watch-dial aesthetic on SmartTym's signature black pin base</li>
+              <li>Added <strong>True OLED Pure Black (<code>#000000</code>)</strong> dark mode, <strong>4 new editorial course palettes</strong> (<em>Morandi Clay</em>, <em>Kyoto Ink</em>, <em>Oat &amp; Milk Tea</em>, <em>Vivid Academic</em>), a live <strong>"Now" time line</strong> on Grid/Day view, and an <strong>ongoing class progress bar</strong> on Home</li>
+              <li>Rebuilt Custom Photo adjustment as a responsive centered <strong>popup cropper</strong>, refined the <strong>borderless Home header</strong> for narrow screens, fixed Android widget breathing flicker &amp; dead spacing, fixed custom accent brightness, and added bottom navigation-bar clearance in Settings</li>
+              <li>Existing users can update directly inside SmartTym.</li>
             </ul>
           </div>
         </article>
@@ -1126,12 +1166,12 @@
         <div class="footer-links">
           <a href="https://github.com/AlexanderXI0904/Smarttym-releases/releases" target="_blank" rel="noopener">All Releases</a>
           <a href="https://github.com/AlexanderXI0904/Smarttym-releases" target="_blank" rel="noopener">GitHub</a>
-          <span class="footer-tag" id="footer-version">latest</span>
+          <span class="footer-tag" id="footer-version">v1.9.0</span>
         </div>
       </div>
     </footer>
   </div>
 
-  <script src="app.js?v=1.6.1-r2" defer></script>
+  <script src="app.js?v=1.9.0" defer></script>
 </body>
 </html>

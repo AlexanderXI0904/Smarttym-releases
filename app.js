@@ -9,38 +9,51 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------------- Theme Toggle (Monochrome Dark / Light) ---------------- */
+  /* ---------------- Theme Toggle (Monochrome Dark / True OLED Black / Light) ---------------- */
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
+  const oledToggle = document.getElementById("oled-toggle");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
 
   function applyTheme(theme) {
-    const valid = theme === "light" ? "light" : "dark";
+    const valid = theme === "light" || theme === "oled" ? theme : "dark";
     root.setAttribute("data-theme", valid);
     try {
       localStorage.setItem("smarttym-theme", valid);
     } catch (_) {}
     if (themeToggle) {
-      const nextLabel = valid === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      const nextLabel = valid === "light" ? "Switch to dark mode" : "Switch to light mode";
       themeToggle.setAttribute("aria-label", nextLabel);
       themeToggle.setAttribute("title", nextLabel);
     }
+    if (oledToggle) {
+      const isOled = valid === "oled";
+      oledToggle.classList.toggle("is-active", isOled);
+      oledToggle.setAttribute("aria-pressed", String(isOled));
+    }
     if (metaTheme) {
-      metaTheme.setAttribute("content", valid === "dark" ? "#121212" : "#F8F9FA");
+      metaTheme.setAttribute("content", valid === "light" ? "#F8F9FA" : valid === "oled" ? "#000000" : "#121212");
     }
   }
 
   let initialTheme = "dark";
   try {
     const saved = localStorage.getItem("smarttym-theme");
-    if (saved === "light" || saved === "dark") initialTheme = saved;
+    if (saved === "light" || saved === "dark" || saved === "oled") initialTheme = saved;
   } catch (_) {}
   applyTheme(initialTheme);
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
       const current = root.getAttribute("data-theme");
-      applyTheme(current === "dark" ? "light" : "dark");
+      applyTheme(current === "light" ? "dark" : "light");
+    });
+  }
+
+  if (oledToggle) {
+    oledToggle.addEventListener("click", () => {
+      const current = root.getAttribute("data-theme");
+      applyTheme(current === "oled" ? "dark" : "oled");
     });
   }
 
@@ -58,7 +71,7 @@
     const text = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     if (liveClockEl) liveClockEl.textContent = text;
     if (phoneClockEl) phoneClockEl.textContent = text;
-    if (phoneHeaderClockEl) phoneHeaderClockEl.textContent = `• ${text}`;
+    if (phoneHeaderClockEl) phoneHeaderClockEl.textContent = text;
   }
   updateClock();
   setInterval(updateClock, 15000);
@@ -257,6 +270,39 @@
   const aw4x2Content = document.getElementById("aw-4x2-content");
 
   const WIDGET_SVG_THEMES = {
+    "living-sky": {
+      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#192544"/>
+            <stop offset="52%" stop-color="#6b4464"/>
+            <stop offset="100%" stop-color="#d8864e"/>
+          </linearGradient>
+          <radialGradient id="sky-sun" cx="78%" cy="62%" r="42%">
+            <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.72"/>
+            <stop offset="45%" stop-color="#fdba74" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#sky-bg)"/>
+        <rect width="400" height="220" fill="url(#sky-sun)"/>
+        <circle cx="312" cy="136" r="20" fill="#fef3c7" fill-opacity="0.88"/>
+        <g fill="#f8fafc" fill-opacity="0.65">
+          <circle cx="56" cy="34" r="1.2"/><circle cx="132" cy="24" r="1"/><circle cx="218" cy="30" r="1.1"/>
+        </g>
+        <path d="M0 220 L0 168 Q96 146 196 168 T400 156 L400 220 Z" fill="#1b1b32" fill-opacity="0.74"/>
+        <path d="M0 220 L0 186 Q128 168 256 188 T400 178 L400 220 Z" fill="#0f1324" fill-opacity="0.9"/>
+      </svg>`,
+      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sky-alt" cx="28%" cy="32%" r="55%">
+            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="#192544" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#sky-alt)"/>
+      </svg>`
+    },
     wisteria: {
       primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -467,7 +513,7 @@
 
   const widgetState = {
     backdrop: "scenic",
-    theme: "wisteria",
+    theme: "living-sky",
     surface: "solid",
     mode: "ongoing"
   };
@@ -486,7 +532,7 @@
   }
 
   function renderWidgetArt() {
-    const art = WIDGET_SVG_THEMES[widgetState.theme] || WIDGET_SVG_THEMES.wisteria;
+    const art = WIDGET_SVG_THEMES[widgetState.theme] || WIDGET_SVG_THEMES["living-sky"];
     document.querySelectorAll("[data-aw-art]").forEach((node, idx) => {
       node.innerHTML = namespaceSvgIds(art.primary, `p${idx}`);
     });
@@ -802,8 +848,98 @@
   bindSegmented("[data-compare-day]", "data-compare-day", renderCompareDay);
   renderCompareDay("tue");
 
-  /* ---------------- 2D Scenic Canvas Engine (6 Themes + Live Phone Pill) ---------------- */
-  let activeScenic = "snow-peak";
+  /* ---------------- 2D Scenic Canvas Engine (Living Sky + 5 Elevated Classics + Live Phone Pill) ---------------- */
+  let activeScenic = "living-sky";
+
+  function lerpChannel(a, b, t) {
+    return Math.round(a + (b - a) * t);
+  }
+
+  function lerpRgb(c1, c2, t) {
+    return `rgb(${lerpChannel(c1[0], c2[0], t)}, ${lerpChannel(c1[1], c2[1], t)}, ${lerpChannel(c1[2], c2[2], t)})`;
+  }
+
+  function drawLivingSky(ctx, w, h, t) {
+    // 24-hour equatorial sky cycle compressed smoothly into an 18s ambient loop
+    const phase = ((t / 18) + 0.62) % 1;
+    const stops = [
+      { p: 0.00, top: [10, 16, 36], mid: [20, 32, 66], low: [34, 48, 86], star: 0.85 },
+      { p: 0.22, top: [46, 36, 78], mid: [138, 76, 92], low: [222, 138, 88], star: 0.2 },
+      { p: 0.45, top: [30, 92, 168], mid: [72, 142, 206], low: [152, 200, 232], star: 0.0 },
+      { p: 0.68, top: [34, 42, 82], mid: [136, 68, 92], low: [224, 132, 74], star: 0.18 },
+      { p: 0.86, top: [12, 20, 44], mid: [24, 38, 74], low: [44, 58, 98], star: 0.72 },
+      { p: 1.00, top: [10, 16, 36], mid: [20, 32, 66], low: [34, 48, 86], star: 0.85 }
+    ];
+
+    let segA = stops[0];
+    let segB = stops[1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (phase >= stops[i].p && phase <= stops[i + 1].p) {
+        segA = stops[i];
+        segB = stops[i + 1];
+        break;
+      }
+    }
+    const localT = segB.p === segA.p ? 0 : (phase - segA.p) / (segB.p - segA.p);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, lerpRgb(segA.top, segB.top, localT));
+    sky.addColorStop(0.55, lerpRgb(segA.mid, segB.mid, localT));
+    sky.addColorStop(1, lerpRgb(segA.low, segB.low, localT));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Stars during dusk / night / dawn
+    const starAlpha = segA.star + (segB.star - segA.star) * localT;
+    if (starAlpha > 0.04) {
+      for (let i = 0; i < 12; i++) {
+        const sx = w * (0.07 + ((i * 29) % 86) / 100);
+        const sy = h * (0.10 + ((i * 23) % 44) / 100);
+        const twinkle = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.7);
+        ctx.fillStyle = `rgba(241, 245, 249, ${(starAlpha * (0.45 + 0.55 * twinkle)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.05, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Equatorial sun / moon arc
+    const isDay = phase >= 0.18 && phase <= 0.76;
+    const arcT = isDay ? (phase - 0.18) / 0.58 : ((phase + 0.24) % 1) / 0.42;
+    const orbX = w * (0.14 + arcT * 0.72);
+    const orbY = h * (0.72 - Math.sin(Math.min(1, Math.max(0, arcT)) * Math.PI) * 0.46);
+    const orbR = Math.min(h * 0.16, 13);
+
+    ctx.fillStyle = isDay ? "rgba(254, 240, 199, 0.18)" : "rgba(226, 238, 255, 0.12)";
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, orbR * 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = isDay ? "rgba(254, 243, 199, 0.92)" : "rgba(241, 245, 249, 0.86)";
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Equatorial hill silhouettes
+    ctx.fillStyle = "rgba(18, 24, 42, 0.58)";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.28, h * 0.62, w * 0.58, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.66, w, h * 0.76);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(11, 15, 28, 0.86)";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.84);
+    ctx.quadraticCurveTo(w * 0.36, h * 0.74, w * 0.70, h * 0.86);
+    ctx.quadraticCurveTo(w * 0.88, h * 0.80, w, h * 0.85);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   function drawSnowPeak(ctx, w, h, t) {
     const tau = (t / 6) * 2 * Math.PI;
@@ -1136,6 +1272,7 @@
   }
 
   const RENDERERS = {
+    "living-sky": drawLivingSky,
     "snow-peak": drawSnowPeak,
     wisteria: drawWisteria,
     sakura: drawSakura,
@@ -1195,7 +1332,7 @@
     });
 
     if (phonePillCanvas) {
-      const renderer = RENDERERS[activeScenic] || drawSnowPeak;
+      const renderer = RENDERERS[activeScenic] || drawLivingSky;
       const { width, height, dpr } = sizeCanvas(phonePillCanvas);
       if (width >= 2 && height >= 2) {
         const ctx = phonePillCanvas.getContext("2d");
@@ -1461,9 +1598,9 @@
       .trim();
   }
 
-  // Safely builds inline DOM nodes for **bold** and `code` with zero raw HTML injection
+  // Safely builds inline DOM nodes for **bold**, *italic*, and `code` with zero raw HTML injection
   function appendInlineMarkdown(parent, text) {
-    const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
     let lastIndex = 0;
     let match;
     while ((match = pattern.exec(text)) !== null) {
@@ -1475,6 +1612,10 @@
         const strong = document.createElement("strong");
         strong.textContent = token.slice(2, -2);
         parent.appendChild(strong);
+      } else if (token.startsWith("*") && token.endsWith("*")) {
+        const em = document.createElement("em");
+        em.textContent = token.slice(1, -1);
+        parent.appendChild(em);
       } else if (token.startsWith("`") && token.endsWith("`")) {
         const code = document.createElement("code");
         code.textContent = token.slice(1, -1);
