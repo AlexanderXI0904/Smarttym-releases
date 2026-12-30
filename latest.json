@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.8.0",
-  "title": "SmartTym v1.8.0",
-  "publishedAt": "2026-12-30T11:47:16Z",
+  "tagName": "v1.9.0",
+  "title": "SmartTym v1.9.0",
+  "publishedAt": "2026-12-30T16:24:57Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 108176308,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.8.0/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.8.0",
-  "notes": "- Added full **Simplified Chinese (`简体中文`)** language support alongside English, with a one-time Setup Guide picker, live Settings switcher, Kaiti Chinese typography, and localised Android home-screen widgets\n- Redesigned all **14 festive visual scenes** and all **13 festive launcher icons** built on SmartTym's signature black pin base (Santa hat & snow, CNY red packet & firecrackers, ketupat, Malaysia flag & hibiscus, diya, and full Chinese festival pack)\n- Combined **Export Schedule** (editorial Portrait & Landscape PDF with Chinese font support + `.ics` calendar export) directly below Import Timetable, and added an interactive **Custom Photo pan, zoom & rotate editor**\n- Fixed swiped ongoing class notifications reappearing, aligned all class reminders strictly with moved/cancelled/temporary schedule overrides, removed duplicate actions, and fixed duplicate course codes on PDF-imported exam cards\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 108838687,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.9.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.9.0",
+  "notes": "- Added **Living Sky (`实时天色`)**, a dynamic 24-hour equatorial sky theme shifting continuously from dawn through golden hour to starry night across in-app cards, Wallpaper Studio, and home-screen widgets\n- Elevated all **16 classic scenic themes** and redesigned all **13 festive launcher icons** with a clean tinted-material watch-dial aesthetic on SmartTym's signature black pin base\n- Added **True OLED Pure Black (`#000000`)** dark mode, **4 new editorial course palettes** (*Morandi Clay*, *Kyoto Ink*, *Oat & Milk Tea*, *Vivid Academic*), a live **\"Now\" time line** on Grid/Day view, and an **ongoing class progress bar** on Home\n- Rebuilt Custom Photo adjustment as a responsive centered **popup cropper**, refined the **borderless Home header** for narrow screens, fixed Android widget breathing flicker & dead spacing, fixed custom accent brightness, and added bottom navigation-bar clearance in Settings\n- Existing users can update directly inside SmartTym."
 }
