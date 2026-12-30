@@ -2,18 +2,22 @@ name: Sync Latest Release Metadata
 
 on:
   release:
-    types: [published, edited, released]
+    types: [published, edited]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-latest-release
+  cancel-in-progress: false
 
 jobs:
   sync-latest:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
 
@@ -68,7 +72,17 @@ jobs:
 
       - name: Commit and push if latest.json changed
         run: |
-          if git diff --quiet latest.json; then
+          if git diff --quiet -- latest.json; then
+            echo "latest.json is already up to date."
+            exit 0
+          fi
+          TMP_LATEST=$(mktemp)
+          trap 'rm -f "$TMP_LATEST"' EXIT
+          cp latest.json "$TMP_LATEST"
+          git fetch origin main
+          git reset --hard origin/main
+          cp "$TMP_LATEST" latest.json
+          if git diff --quiet -- latest.json; then
             echo "latest.json is already up to date."
             exit 0
           fi
