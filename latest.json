@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.10.0",
-  "title": "SmartTym v1.10.0",
-  "publishedAt": "2026-12-30T18:13:04Z",
+  "tagName": "v1.10.1",
+  "title": "SmartTym v1.10.1",
+  "publishedAt": "2026-12-30T20:21:44Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 109675119,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.0/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.0",
-  "notes": "- Moved **Living Sky (`实时天色`)** to the **Home** backdrop with real-time **current-location weather** (clear, clouds, rain, storm, haze) and silent campus fallback\n- Added 4 new editorial scenic themes (**Bamboo Ink / 水墨竹林**, **Rainy Window / 雨夜窗畔**, **Autumn Maple / 枫林秋色**, **Coastal Twilight / 海滨暮色**), one-tap **Harmonise Accent**, and refined editorial typography in **Wallpaper Studio**\n- Automated festive launcher icons, brought the active Direction 1 festive icon and atmosphere onto the **Launch screen**, and added a 14-icon Launch Animation Tuner in Dev Mode\n- Simplified the Home header with a dedicated **Tools (`实用工具`)** section for **Study Timer** and **Quick Search**, and boosted timetable block colour contrast across all 10 course palettes\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 110412399,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.1/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.1",
+  "notes": "- Restored the signature borderless rotating SmartTym pin on the launch screen (removing the framed launcher-icon box)\n- Handcrafted 13 bespoke animated vector festival launch compositions (fireworks, woven ketupat, Jalur Gemilang & hibiscus, diya & kolam, branched snowflakes, palace lanterns, plum blossoms, Kongming lanterns, dragon boat & zongzi, Milky Way & magpies, full moon & osmanthus, winter branches & tangyuan)\n- Updated the Dev Mode 14-Icon Launch Animation Tuner to scrub and preview every new festival launch scene frame-by-frame\n- Existing users can update directly inside SmartTym."
 }
