@@ -1,4 +1,4 @@
-/* SmartTym Download Site — Pure Zero-Build Interactive Logic */
+/* SmartTym Download Site — Pure Zero-Build Interactive Logic (v1.10.0) */
 (() => {
   "use strict";
 
@@ -9,11 +9,37 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function bindSegmented(selector, attr, onSelect) {
+    const btns = document.querySelectorAll(selector);
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute(attr);
+        if (!val) return;
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        onSelect(val, btn);
+      });
+    });
+  }
+
   /* ---------------- Theme Toggle (Monochrome Dark / True OLED Black / Light) ---------------- */
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
   const oledToggle = document.getElementById("oled-toggle");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  let activeCoursePaletteId = "usm_classic";
+  let refreshCoursePaletteFn = null;
 
   function applyTheme(theme) {
     const valid = theme === "light" || theme === "oled" ? theme : "dark";
@@ -33,6 +59,9 @@
     }
     if (metaTheme) {
       metaTheme.setAttribute("content", valid === "light" ? "#F8F9FA" : valid === "oled" ? "#000000" : "#121212");
+    }
+    if (typeof refreshCoursePaletteFn === "function") {
+      refreshCoursePaletteFn(activeCoursePaletteId);
     }
   }
 
@@ -60,7 +89,6 @@
   /* ---------------- Live Local Clock (HH:mm) ---------------- */
   const liveClockEl = document.getElementById("live-clock");
   const phoneClockEl = document.getElementById("phone-clock");
-  const phoneHeaderClockEl = document.getElementById("phone-header-clock");
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -71,7 +99,6 @@
     const text = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     if (liveClockEl) liveClockEl.textContent = text;
     if (phoneClockEl) phoneClockEl.textContent = text;
-    if (phoneHeaderClockEl) phoneHeaderClockEl.textContent = text;
   }
   updateClock();
   setInterval(updateClock, 15000);
@@ -86,7 +113,6 @@
   let vAnimFrame = null;
   let vPauseTimer = null;
 
-  // Exact constants from lib/widgets/smarttym_logo_mark.dart
   const LOGO_VIEW_SIZE = 88;
   const LOGO_CENTER = LOGO_VIEW_SIZE / 2;
   const LOGO_SCALE = 1.15;
@@ -217,6 +243,301 @@
     });
   });
 
+  /* ---------------- Interactive Phone Living Sky Weather & Bilingual EN/中文 Preview ---------------- */
+  const phoneScreen = document.getElementById("phone-screen");
+  const phoneEyebrowDate = document.getElementById("phone-eyebrow-date");
+  const phoneWeatherText = document.getElementById("phone-weather-text");
+  const phoneWeatherIcon = document.getElementById("phone-weather-icon");
+  const phoneGreetingHeadline = document.getElementById("phone-greeting-headline");
+  const phonePillLabel = document.getElementById("phone-pill-label");
+  const phoneWeekPill = document.getElementById("phone-week-pill");
+  const phoneLiveLabel = document.getElementById("phone-live-label");
+  const phoneRemainingLabel = document.getElementById("phone-remaining-label");
+  const phoneUpnextTag = document.getElementById("phone-upnext-tag");
+  const phoneStatToday = document.getElementById("phone-stat-today");
+  const phoneStatWeekly = document.getElementById("phone-stat-weekly");
+  const phoneStatHours = document.getElementById("phone-stat-hours");
+  const phoneTaskTitle = document.getElementById("phone-task-title");
+  const phoneTaskSub = document.getElementById("phone-task-sub");
+  const phoneTaskBadge = document.getElementById("phone-task-badge");
+  const phoneToolsLabel = document.getElementById("phone-tools-label");
+  const phoneToolTimerTitle = document.getElementById("phone-tool-timer-title");
+  const phoneToolTimerSub = document.getElementById("phone-tool-timer-sub");
+  const phoneToolSearchTitle = document.getElementById("phone-tool-search-title");
+  const phoneToolSearchSub = document.getElementById("phone-tool-search-sub");
+  const phoneTtTitle = document.getElementById("phone-tt-title");
+  const navLabelHome = document.getElementById("nav-label-home");
+  const navLabelClasses = document.getElementById("nav-label-classes");
+  const navLabelExams = document.getElementById("nav-label-exams");
+  const navLabelCalendar = document.getElementById("nav-label-calendar");
+
+  const phoneDemoState = {
+    sky: "clear",
+    lang: "en"
+  };
+
+  const WEATHER_ICON_PATHS = {
+    clear: '<circle cx="8" cy="8" r="2.8"></circle><path d="M8 1.8v1.4M8 12.8v1.4M3.6 3.6l1 1M11.4 11.4l1 1M1.8 8h1.4M12.8 8h1.4M3.6 12.4l1-1M11.4 4.6l1-1"></path>',
+    rain: '<path d="M4.2 10.2h7.6a2.4 2.4 0 0 0 .3-4.8A3.6 3.6 0 0 0 5.1 4.6a2.7 2.7 0 0 0-.9 5.6z"></path><path d="M5.6 12.2l-.7 1.8M8.4 12.2l-.7 1.8M11.2 12.2l-.7 1.8"></path>',
+    dusk: '<path d="M3 11.5h10"></path><path d="M4.8 11.5a3.2 3.2 0 0 1 6.4 0"></path><path d="M8 4.2v1.6M4.4 6.6l1.1 1.1M11.6 6.6l-1.1 1.1"></path>',
+    night: '<path d="M12.6 9.4A4.8 4.8 0 1 1 6.6 3.4a3.8 3.8 0 0 0 6 6z"></path>'
+  };
+
+  const WEATHER_COPY = {
+    en: {
+      clear: { chip: "29° · Clear", greeting: "Good morning, Alex" },
+      rain: { chip: "25° · Light Rain", greeting: "Good afternoon, Alex" },
+      dusk: { chip: "27° · Partly Cloudy", greeting: "Good evening, Alex" },
+      night: { chip: "24° · Clear", greeting: "Good evening, Alex" }
+    },
+    zh: {
+      clear: { chip: "29° · 晴朗", greeting: "早上好，Alex" },
+      rain: { chip: "25° · 小雨", greeting: "下午好，Alex" },
+      dusk: { chip: "27° · 多云", greeting: "晚上好，Alex" },
+      night: { chip: "24° · 晴朗", greeting: "晚上好，Alex" }
+    }
+  };
+
+  const PHONE_I18N = {
+    en: {
+      eyebrow: "Wed, 30 Dec · Week 10",
+      pill: "My Timetable",
+      week: "Sem 1 · Week 10",
+      live: "LIVE NOW",
+      remaining: "42m left",
+      upnext: "UP NEXT",
+      today: "Today",
+      weekly: "Weekly",
+      hours: "Contact",
+      taskTitle: "Lab 4 Submission · CPT113",
+      taskSub: "Due Tomorrow · 23:59",
+      taskBadge: "High",
+      tools: "Tools",
+      timerTitle: "Study Timer",
+      timerSub: "25m Pomodoro",
+      searchTitle: "Quick Search",
+      searchSub: "Classes, exams & tasks",
+      ttTitle: "Classes",
+      navHome: "Home",
+      navClasses: "Classes",
+      navExams: "Exams",
+      navCalendar: "Calendar"
+    },
+    zh: {
+      eyebrow: "12月30日 周三 · 第10周",
+      pill: "我的课表",
+      week: "第1学期 · 第10周",
+      live: "正在上课",
+      remaining: "剩 42 分钟",
+      upnext: "下一节",
+      today: "今日",
+      weekly: "每周课程",
+      hours: "每周学时",
+      taskTitle: "实验报告 4 · CPT113",
+      taskSub: "明天 23:59 截止",
+      taskBadge: "高优先",
+      tools: "实用工具",
+      timerTitle: "专注计时",
+      timerSub: "25 分钟番茄钟",
+      searchTitle: "快速搜索",
+      searchSub: "课程、考试与日程",
+      ttTitle: "课程表",
+      navHome: "主页",
+      navClasses: "课程",
+      navExams: "考试",
+      navCalendar: "校历"
+    }
+  };
+
+  function syncPhoneHomeDemo() {
+    const lang = phoneDemoState.lang;
+    const sky = phoneDemoState.sky;
+    const copy = PHONE_I18N[lang] || PHONE_I18N.en;
+    const weather = (WEATHER_COPY[lang] || WEATHER_COPY.en)[sky] || WEATHER_COPY.en.clear;
+
+    if (phoneScreen) {
+      phoneScreen.setAttribute("data-sky", sky);
+      phoneScreen.setAttribute("data-lang", lang);
+    }
+    if (phoneEyebrowDate) phoneEyebrowDate.textContent = copy.eyebrow;
+    if (phoneWeatherText) phoneWeatherText.textContent = weather.chip;
+    if (phoneWeatherIcon) phoneWeatherIcon.innerHTML = WEATHER_ICON_PATHS[sky] || WEATHER_ICON_PATHS.clear;
+    if (phoneGreetingHeadline) phoneGreetingHeadline.textContent = weather.greeting;
+    if (phonePillLabel) phonePillLabel.textContent = copy.pill;
+    if (phoneWeekPill) phoneWeekPill.textContent = copy.week;
+    if (phoneLiveLabel) phoneLiveLabel.textContent = copy.live;
+    if (phoneRemainingLabel) phoneRemainingLabel.textContent = copy.remaining;
+    if (phoneUpnextTag) phoneUpnextTag.textContent = copy.upnext;
+    if (phoneStatToday) phoneStatToday.textContent = copy.today;
+    if (phoneStatWeekly) phoneStatWeekly.textContent = copy.weekly;
+    if (phoneStatHours) phoneStatHours.textContent = copy.hours;
+    if (phoneTaskTitle) phoneTaskTitle.textContent = copy.taskTitle;
+    if (phoneTaskSub) phoneTaskSub.textContent = copy.taskSub;
+    if (phoneTaskBadge) phoneTaskBadge.textContent = copy.taskBadge;
+    if (phoneToolsLabel) phoneToolsLabel.textContent = copy.tools;
+    if (phoneToolTimerTitle) phoneToolTimerTitle.textContent = copy.timerTitle;
+    if (phoneToolTimerSub) phoneToolTimerSub.textContent = copy.timerSub;
+    if (phoneToolSearchTitle) phoneToolSearchTitle.textContent = copy.searchTitle;
+    if (phoneToolSearchSub) phoneToolSearchSub.textContent = copy.searchSub;
+    if (phoneTtTitle) phoneTtTitle.textContent = copy.ttTitle;
+    if (navLabelHome) navLabelHome.textContent = copy.navHome;
+    if (navLabelClasses) navLabelClasses.textContent = copy.navClasses;
+    if (navLabelExams) navLabelExams.textContent = copy.navExams;
+    if (navLabelCalendar) navLabelCalendar.textContent = copy.navCalendar;
+  }
+
+  bindSegmented("[data-phone-sky]", "data-phone-sky", (val) => {
+    phoneDemoState.sky = val;
+    syncPhoneHomeDemo();
+  });
+
+  bindSegmented("[data-phone-lang]", "data-phone-lang", (val) => {
+    phoneDemoState.lang = val;
+    syncPhoneHomeDemo();
+  });
+
+  syncPhoneHomeDemo();
+
+  /* ---------------- Authentic v1.10.0 Course Colour Palettes & Soft Tinted Blocks ---------------- */
+  // Exact hex values from lib/utils/course_colour_palettes.dart
+  const COURSE_PALETTES = {
+    usm_classic: {
+      name: "USM Classic",
+      colors: ["#1A73E8", "#188038", "#E37400", "#D93025", "#5E35B1"]
+    },
+    morandi_clay: {
+      name: "Morandi Clay",
+      colors: ["#BA7A68", "#7E9484", "#C79E74", "#7D8FA1", "#AE7E89"]
+    },
+    kyoto_ink: {
+      name: "Kyoto Ink",
+      colors: ["#1F3447", "#9E2B25", "#254D3C", "#8C6828", "#4C2A49"]
+    },
+    oat_milk_tea: {
+      name: "Oat & Milk Tea",
+      colors: ["#A8764F", "#87634C", "#C79F70", "#6B4735", "#9C8468"]
+    },
+    vivid_academic: {
+      name: "Vivid Academic",
+      colors: ["#0057FF", "#FF3B30", "#00A859", "#FF7A00", "#7A1EFF"]
+    }
+  };
+
+  function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        default: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return [h * 360, s * 100, l * 100];
+  }
+
+  function mixRgb(a, b, w) {
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * w),
+      Math.round(a[1] + (b[1] - a[1]) * w),
+      Math.round(a[2] + (b[2] - a[2]) * w)
+    ];
+  }
+
+  function rgbCss(rgb) {
+    return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+  }
+
+  // Mirrors AppDesignTokens.resolveCourseStyle(CourseCardStyle.softTinted)
+  function computeSoftTintedVars(hex, themeMode) {
+    const isDark = themeMode !== "light";
+    const isOled = themeMode === "oled";
+    const surfaceRgb = isDark ? (isOled ? [10, 10, 10] : [30, 30, 30]) : [255, 255, 255];
+    const courseRgb = hexToRgb(hex);
+    const [h, s, l] = rgbToHsl(courseRgb[0], courseRgb[1], courseRgb[2]);
+
+    const fillWeight = isDark ? (isOled ? 0.30 : 0.26) : 0.21;
+    const bgRgb = mixRgb(surfaceRgb, courseRgb, fillWeight);
+
+    const barL = isDark ? Math.max(48, Math.min(72, l + 10)) : Math.max(30, Math.min(54, l));
+    const barS = s < 8 ? s : Math.min(94, Math.max(28, s * 1.08));
+    const barCss = `hsl(${h.toFixed(1)}, ${barS.toFixed(1)}%, ${barL.toFixed(1)}%)`;
+
+    const borderAlpha = isDark ? 0.56 : 0.48;
+    const borderCss = `hsla(${h.toFixed(1)}, ${barS.toFixed(1)}%, ${barL.toFixed(1)}%, ${borderAlpha})`;
+
+    const titleL = isDark ? Math.max(78, Math.min(90, l + 34)) : Math.max(22, Math.min(34, l - 16));
+    const titleS = s < 8 ? s : Math.min(86, Math.max(30, s));
+    const titleCss = `hsl(${h.toFixed(1)}, ${titleS.toFixed(1)}%, ${titleL.toFixed(1)}%)`;
+    const subCss = isDark ? `hsla(${h.toFixed(1)}, ${(titleS * 0.55).toFixed(1)}%, 84%, 0.78)` : `hsla(${h.toFixed(1)}, ${(titleS * 0.45).toFixed(1)}%, 26%, 0.76)`;
+
+    return {
+      bg: rgbCss(bgRgb),
+      border: borderCss,
+      bar: barCss,
+      title: titleCss,
+      sub: subCss
+    };
+  }
+
+  const paletteActiveLabel = document.getElementById("phone-palette-active-name");
+  const phoneLiveDot = document.getElementById("phone-live-dot");
+  const phoneHeroProgressFill = document.getElementById("phone-hero-progress-fill");
+
+  function applyCoursePalette(paletteId) {
+    const palette = COURSE_PALETTES[paletteId] || COURSE_PALETTES.usm_classic;
+    activeCoursePaletteId = paletteId;
+    const themeMode = root.getAttribute("data-theme") || "dark";
+
+    if (paletteActiveLabel) paletteActiveLabel.textContent = palette.name;
+
+    // Update all Timetable grid blocks with real Soft Tinted styling
+    document.querySelectorAll(".tt-block[data-slot-idx]").forEach((block) => {
+      const idx = parseInt(block.getAttribute("data-slot-idx") || "0", 10);
+      const hex = palette.colors[idx % palette.colors.length];
+      const vars = computeSoftTintedVars(hex, themeMode);
+      block.style.setProperty("--tt-bg", vars.bg);
+      block.style.setProperty("--tt-border", vars.border);
+      block.style.setProperty("--tt-bar", vars.bar);
+      block.style.setProperty("--tt-title", vars.title);
+      block.style.setProperty("--tt-sub", vars.sub);
+    });
+
+    // Sync Home ongoing course accent dot + progress bar
+    if (phoneLiveDot) phoneLiveDot.style.background = palette.colors[0];
+    if (phoneHeroProgressFill) phoneHeroProgressFill.style.background = palette.colors[0];
+
+    // Sync Exams tab cards
+    document.querySelectorAll(".exam-coloured[data-exam-idx]").forEach((card) => {
+      const idx = parseInt(card.getAttribute("data-exam-idx") || "0", 10);
+      card.style.setProperty("--exam-accent", palette.colors[idx % palette.colors.length]);
+    });
+  }
+
+  refreshCoursePaletteFn = applyCoursePalette;
+
+  bindSegmented("[data-course-palette]", "data-course-palette", (val) => {
+    applyCoursePalette(val);
+  });
+
+  applyCoursePalette("usm_classic");
+
   /* ---------------- December 2026 Calendar Grid with 农历 Labels ---------------- */
   const calGrid = document.getElementById("phone-cal-grid");
   if (calGrid) {
@@ -231,31 +552,25 @@
       { d: 19, lunar: "十一" }, { d: 20, lunar: "十二" }, { d: 21, lunar: "冬至", festival: true },
       { d: 22, lunar: "十四" }, { d: 23, lunar: "十五" }, { d: 24, lunar: "十六" },
       { d: 25, lunar: "圣诞", festival: true }, { d: 26, lunar: "十八" }, { d: 27, lunar: "十九" },
-      { d: 28, lunar: "二十" }, { d: 29, lunar: "廿一", today: true }, { d: 30, lunar: "廿二" },
+      { d: 28, lunar: "二十" }, { d: 29, lunar: "廿一" }, { d: 30, lunar: "廿二", today: true },
       { d: 31, lunar: "跨年", academic: true },
       { d: 1, lunar: "元旦", muted: true }, { d: 2, lunar: "廿五", muted: true }, { d: 3, lunar: "廿六", muted: true }
     ];
 
     const frag = document.createDocumentFragment();
     entries.forEach((cell) => {
-      const el = document.createElement("div");
-      el.className = "cal-cell";
-      if (cell.muted) el.classList.add("is-muted");
-      if (cell.today) el.classList.add("is-today");
-      if (cell.academic) el.classList.add("is-academic");
-      if (cell.festival) el.classList.add("is-festival");
+      const node = document.createElement("div");
+      node.className = "cal-cell";
+      if (cell.muted) node.classList.add("is-muted");
+      if (cell.today) node.classList.add("is-today");
+      if (cell.academic) node.classList.add("is-academic");
+      if (cell.festival) node.classList.add("is-festival");
 
-      const daySpan = document.createElement("span");
-      daySpan.className = "cal-day";
-      daySpan.textContent = String(cell.d);
-
-      const lunarSpan = document.createElement("span");
-      lunarSpan.className = "cal-lunar";
-      lunarSpan.textContent = cell.lunar;
-
-      el.appendChild(daySpan);
-      el.appendChild(lunarSpan);
-      frag.appendChild(el);
+      node.append(
+        el("span", "cal-day", String(cell.d)),
+        el("span", "cal-lunar", cell.lunar)
+      );
+      frag.appendChild(node);
     });
     calGrid.appendChild(frag);
   }
@@ -270,116 +585,146 @@
   const aw4x2Content = document.getElementById("aw-4x2-content");
 
   const WIDGET_SVG_THEMES = {
-    "living-sky": {
+    "bamboo-ink": {
       primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="sky-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#192544"/>
-            <stop offset="52%" stop-color="#6b4464"/>
-            <stop offset="100%" stop-color="#d8864e"/>
+          <linearGradient id="bam-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#11201c"/>
+            <stop offset="38%" stop-color="#1f3831"/>
+            <stop offset="74%" stop-color="#34564b"/>
+            <stop offset="100%" stop-color="#537568"/>
           </linearGradient>
-          <radialGradient id="sky-sun" cx="78%" cy="62%" r="42%">
-            <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.72"/>
-            <stop offset="45%" stop-color="#fdba74" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+          <radialGradient id="bam-mist" cx="76%" cy="24%" r="54%">
+            <stop offset="0%" stop-color="#f3efe4" stop-opacity="0.28"/>
+            <stop offset="52%" stop-color="#d8e5dc" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#d8e5dc" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="400" height="220" fill="url(#sky-bg)"/>
-        <rect width="400" height="220" fill="url(#sky-sun)"/>
-        <circle cx="312" cy="136" r="20" fill="#fef3c7" fill-opacity="0.88"/>
-        <g fill="#f8fafc" fill-opacity="0.65">
-          <circle cx="56" cy="34" r="1.2"/><circle cx="132" cy="24" r="1"/><circle cx="218" cy="30" r="1.1"/>
+        <rect width="400" height="220" fill="url(#bam-bg)"/>
+        <rect width="400" height="220" fill="url(#bam-mist)"/>
+        <path d="M0 220 L0 164 C110 132 224 176 400 142 L400 220 Z" fill="#172c26" fill-opacity="0.56"/>
+        <g stroke="#244038" stroke-opacity="0.52" stroke-width="3.5" fill="none">
+          <path d="M236 220 L226 0"/><path d="M294 220 L304 0"/>
         </g>
-        <path d="M0 220 L0 168 Q96 146 196 168 T400 156 L400 220 Z" fill="#1b1b32" fill-opacity="0.74"/>
-        <path d="M0 220 L0 186 Q128 168 256 188 T400 178 L400 220 Z" fill="#0f1324" fill-opacity="0.9"/>
+        <g stroke="#0a1714" stroke-opacity="0.88" stroke-width="5.5" fill="none">
+          <path d="M352 220 L364 0"/><path d="M324 220 L314 0" stroke-width="4" stroke-opacity="0.72"/>
+        </g>
+        <g fill="#081411" fill-opacity="0.82">
+          <ellipse cx="342" cy="72" rx="18" ry="3.2" transform="rotate(-24 342 72)"/>
+          <ellipse cx="372" cy="108" rx="16" ry="3" transform="rotate(28 372 108)"/>
+          <ellipse cx="304" cy="128" rx="14" ry="2.6" transform="rotate(-32 304 128)"/>
+          <ellipse cx="346" cy="148" rx="15" ry="2.8" transform="rotate(-18 346 148)"/>
+        </g>
       </svg>`,
       alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="sky-alt" cx="28%" cy="32%" r="55%">
-            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="#192544" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="400" height="220" fill="url(#sky-alt)"/>
+        <ellipse cx="240" cy="160" rx="220" ry="32" fill="#ebe8dc" fill-opacity="0.14"/>
       </svg>`
     },
-    wisteria: {
+    "rainy-window": {
       primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="wis-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1e1338"/>
-            <stop offset="52%" stop-color="#3f2568"/>
-            <stop offset="100%" stop-color="#6c4598"/>
+          <linearGradient id="rn-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0a1120"/>
+            <stop offset="38%" stop-color="#142038"/>
+            <stop offset="72%" stop-color="#213250"/>
+            <stop offset="100%" stop-color="#2f4466"/>
           </linearGradient>
-          <radialGradient id="wis-glow" cx="76%" cy="28%" r="48%">
-            <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#e9d5ff" stop-opacity="0"/>
+          <radialGradient id="rn-b1" cx="76%" cy="62%" r="22%">
+            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="rn-b2" cx="88%" cy="44%" r="18%">
+            <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="rn-b3" cx="62%" cy="74%" r="18%">
+            <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.30"/>
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="400" height="220" fill="url(#wis-bg)"/>
-        <rect width="400" height="220" fill="url(#wis-glow)"/>
-        <rect width="400" height="10" fill="#231426"/>
-        <g fill="#a78bfa" fill-opacity="0.65">
-          <ellipse cx="268" cy="36" rx="14" ry="26"/><ellipse cx="298" cy="54" rx="16" ry="38"/>
-          <ellipse cx="332" cy="42" rx="15" ry="30"/><ellipse cx="366" cy="60" rx="18" ry="44"/>
-          <ellipse cx="234" cy="26" rx="11" ry="18"/>
-        </g>
-        <g fill="#ddd6fe" fill-opacity="0.55">
-          <circle cx="272" cy="58" r="7"/><circle cx="296" cy="84" r="8"/><circle cx="334" cy="72" r="7"/>
-          <circle cx="364" cy="96" r="9"/><circle cx="312" cy="116" r="4"/><circle cx="252" cy="96" r="3.5"/>
-          <circle cx="196" cy="144" r="3"/><circle cx="132" cy="168" r="2.8"/>
+        <rect width="400" height="220" fill="url(#rn-bg)"/>
+        <rect width="400" height="220" fill="url(#rn-b1)"/>
+        <rect width="400" height="220" fill="url(#rn-b2)"/>
+        <rect width="400" height="220" fill="url(#rn-b3)"/>
+        <path d="M0 220 L0 184 L62 184 L62 170 L122 170 L122 188 L234 188 L234 166 L300 166 L300 178 L342 178 L342 158 L400 158 L400 220 Z" fill="#070c18" fill-opacity="0.6"/>
+        <g stroke="#cbd5e1" stroke-opacity="0.3" stroke-width="1.3" stroke-linecap="round">
+          <line x1="76" y1="24" x2="72" y2="54"/><line x1="158" y1="68" x2="154" y2="96"/>
+          <line x1="254" y1="30" x2="250" y2="62"/><line x1="336" y1="84" x2="332" y2="118"/>
+          <line x1="366" y1="22" x2="362" y2="48"/>
         </g>
       </svg>`,
       alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="wis-alt" cx="30%" cy="72%" r="55%">
-            <stop offset="0%" stop-color="#c084fc" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="#3b1d60" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="400" height="220" fill="url(#wis-alt)"/>
-        <g fill="#f3e8ff" fill-opacity="0.45">
-          <ellipse cx="286" cy="74" rx="6" ry="3.2" transform="rotate(-24 286 74)"/>
-          <ellipse cx="344" cy="114" rx="5.5" ry="2.8" transform="rotate(18 344 114)"/>
-          <ellipse cx="218" cy="130" rx="5" ry="2.6" transform="rotate(-12 218 130)"/>
-        </g>
+        <path d="M74 -10 Q140 100 28 230" stroke="#e0f2fe" stroke-opacity="0.08" stroke-width="24" fill="none"/>
+        <path d="M276 -10 Q340 94 220 230" stroke="#bae6fd" stroke-opacity="0.07" stroke-width="16" fill="none"/>
       </svg>`
     },
-    sakura: {
+    "autumn-maple": {
       primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="sak-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#34192a"/>
-            <stop offset="54%" stop-color="#763554"/>
-            <stop offset="100%" stop-color="#c06c84"/>
+          <linearGradient id="mp-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e1028"/>
+            <stop offset="36%" stop-color="#471e34"/>
+            <stop offset="70%" stop-color="#82362e"/>
+            <stop offset="100%" stop-color="#b56035"/>
           </linearGradient>
-          <radialGradient id="sak-sun" cx="80%" cy="32%" r="44%">
-            <stop offset="0%" stop-color="#ffe4e6" stop-opacity="0.36"/>
-            <stop offset="100%" stop-color="#ffe4e6" stop-opacity="0"/>
+          <radialGradient id="mp-glow" cx="68%" cy="78%" r="54%">
+            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.28"/>
+            <stop offset="50%" stop-color="#fb923c" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="400" height="220" fill="url(#sak-bg)"/>
-        <rect width="400" height="220" fill="url(#sak-sun)"/>
-        <path d="M400 32 Q325 46 258 84" stroke="#3b1925" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <g fill="#fbcfe8" fill-opacity="0.72">
-          <circle cx="352" cy="40" r="14"/><circle cx="322" cy="54" r="12"/><circle cx="290" cy="68" r="11"/>
-          <circle cx="264" cy="84" r="9"/><circle cx="378" cy="54" r="13"/>
+        <rect width="400" height="220" fill="url(#mp-bg)"/>
+        <rect width="400" height="220" fill="url(#mp-glow)"/>
+        <path d="M0 220 L0 180 Q144 158 288 176 T400 176 L400 220 Z" fill="#220e19" fill-opacity="0.72"/>
+        <path d="M404 22 C344 34 296 58 248 80" stroke="#260f16" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <g fill-opacity="0.86">
+          <circle cx="368" cy="30" r="18" fill="#7f1d1d"/><circle cx="336" cy="46" r="15" fill="#9a3412"/>
+          <circle cx="300" cy="36" r="13" fill="#b91c1c"/><circle cx="272" cy="68" r="12" fill="#d97706"/>
+          <circle cx="356" cy="84" r="14" fill="#c2410c"/>
         </g>
-        <g fill="#fdf2f8" fill-opacity="0.68">
-          <ellipse cx="220" cy="112" rx="5.5" ry="2.8" transform="rotate(-22 220 112)"/>
-          <ellipse cx="164" cy="150" rx="5" ry="2.6" transform="rotate(20 164 150)"/>
-          <ellipse cx="302" cy="136" rx="4.5" ry="2.4" transform="rotate(-32 302 136)"/>
-          <ellipse cx="104" cy="76" rx="4" ry="2.2" transform="rotate(14 104 76)"/>
+        <g fill="#f59e0b" fill-opacity="0.65">
+          <ellipse cx="212" cy="112" rx="6" ry="3" transform="rotate(-24 212 112)"/>
+          <ellipse cx="152" cy="144" rx="5.5" ry="2.8" transform="rotate(20 152 144)"/>
+          <ellipse cx="294" cy="134" rx="5" ry="2.5" transform="rotate(-14 294 134)"/>
         </g>
       </svg>`,
       alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="280" cy="170" r="110" fill="#fb923c" fill-opacity="0.16"/>
+      </svg>`
+    },
+    "coastal-twilight": {
+      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <radialGradient id="sak-alt" cx="24%" cy="68%" r="54%">
-            <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="#4c1d32" stop-opacity="0"/>
-          </radialGradient>
+          <linearGradient id="ct-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b1228"/>
+            <stop offset="34%" stop-color="#1a264c"/>
+            <stop offset="62%" stop-color="#473a63"/>
+            <stop offset="100%" stop-color="#a65e63"/>
+          </linearGradient>
+          <linearGradient id="ct-sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2e3254"/>
+            <stop offset="46%" stop-color="#15213d"/>
+            <stop offset="100%" stop-color="#0a1224"/>
+          </linearGradient>
         </defs>
-        <rect width="400" height="220" fill="url(#sak-alt)"/>
+        <rect width="400" height="128" fill="url(#ct-bg)"/>
+        <circle cx="284" cy="124" r="96" fill="#fda4af" fill-opacity="0.24"/>
+        <rect y="124" width="400" height="96" fill="url(#ct-sea)"/>
+        <path d="M0 125 Q72 112 152 122 L288 124 Q344 114 400 122 L400 126 L0 126 Z" fill="#151c36"/>
+        <g fill="#fffbeb" fill-opacity="0.88">
+          <circle cx="72" cy="123" r="1.4"/><circle cx="96" cy="123" r="1.2"/>
+          <circle cx="272" cy="123" r="1.4"/><circle cx="304" cy="123" r="1.3"/><circle cx="352" cy="123" r="1.2"/>
+        </g>
+        <g stroke="#fde68a" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round">
+          <line x1="274" y1="142" x2="314" y2="142"/><line x1="262" y1="160" x2="322" y2="160"/>
+          <line x1="68" y1="150" x2="98" y2="150"/>
+        </g>
+        <path d="M0 220 L0 178 Q112 168 224 180 T400 174 L400 220 Z" fill="#070e1e" fill-opacity="0.88"/>
+      </svg>`,
+      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#e0e7ff" fill-opacity="0.72">
+          <circle cx="64" cy="30" r="1.2"/><circle cx="176" cy="22" r="1.1"/><circle cx="318" cy="34" r="1.3"/>
+        </g>
       </svg>`
     },
     aurora: {
@@ -402,47 +747,11 @@
         <path d="M0 220 L0 170 L84 138 L156 164 L248 122 L336 154 L400 134 L400 220 Z" fill="#07131e" fill-opacity="0.88"/>
         <g fill="#e2e8f0" fill-opacity="0.72">
           <circle cx="52" cy="34" r="1.4"/><circle cx="128" cy="24" r="1.1"/><circle cx="242" cy="30" r="1.3"/>
-          <circle cx="330" cy="22" r="1.5"/><circle cx="372" cy="48" r="1.1"/>
+          <circle cx="330" cy="22" r="1.5"/>
         </g>
       </svg>`,
       alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="aur-alt" cx="64%" cy="34%" r="52%">
-            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="#06121e" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="400" height="220" fill="url(#aur-alt)"/>
-      </svg>`
-    },
-    "snow-mountain": {
-      primary: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="snw-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#14233b"/>
-            <stop offset="56%" stop-color="#29466b"/>
-            <stop offset="100%" stop-color="#537499"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="220" fill="url(#snw-bg)"/>
-        <circle cx="326" cy="52" r="16" fill="#f1f5f9" fill-opacity="0.78"/>
-        <circle cx="326" cy="52" r="30" fill="#e2e8f0" fill-opacity="0.14"/>
-        <path d="M0 220 L0 162 L106 116 L184 152 L272 82 L352 140 L400 112 L400 220 Z" fill="#1b314d" fill-opacity="0.82"/>
-        <path d="M138 220 L272 72 L346 150 L400 120 L400 220 Z" fill="#101f33"/>
-        <path d="M272 72 L302 106 L282 99 L270 112 L254 101 L236 114 Z" fill="#f8fafc" fill-opacity="0.92"/>
-        <g fill="#ffffff" fill-opacity="0.75">
-          <circle cx="72" cy="56" r="1.8"/><circle cx="146" cy="36" r="1.4"/><circle cx="212" cy="64" r="1.6"/>
-          <circle cx="364" cy="84" r="1.5"/><circle cx="118" cy="98" r="1.3"/><circle cx="312" cy="120" r="1.7"/>
-        </g>
-      </svg>`,
-      alt: `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="snw-alt" cx="78%" cy="24%" r="54%">
-            <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.26"/>
-            <stop offset="100%" stop-color="#14233b" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="400" height="220" fill="url(#snw-alt)"/>
+        <circle cx="260" cy="76" r="120" fill="#2dd4bf" fill-opacity="0.24"/>
       </svg>`
     }
   };
@@ -452,30 +761,30 @@
       barBadge: "NOW · CPT113",
       barRight: "42m left",
       barTitle: "Programming Methodology",
-      barSub: "10:00 – 12:00 · DK U · Lecture · Auto-Vibrate",
+      barSub: "10:00 – 12:00 · DK U · Lecture · Auto-Silence",
       barProgress: 65,
       glanceBadge: "NOW",
       scheduleBadge: "Ongoing · 4 today",
       rows: [
         { time: "08:00", code: "MAT181", title: "Calculus I", meta: "DK A · Tutorial", badge: "Done", color: "#94a3b8", past: true },
-        { time: "10:00", code: "CPT113", title: "Programming Methodology", meta: "DK U · Lecture · Auto-Vibrate", badge: "NOW", badgeType: "now", color: "#60a5fa", now: true },
-        { time: "14:00", code: "CST131", title: "Computer Organisation", meta: "Webex · Studio", badge: "ONLINE", badgeType: "online", color: "#38bdf8" },
-        { time: "16:00", code: "LSP300", title: "Academic English", meta: "H24 · Seminar", badge: "1h", color: "#34d399" }
+        { time: "10:00", code: "CPT113", title: "Programming Methodology", meta: "DK U · Lecture · Auto-Silence", badge: "NOW", badgeType: "now", color: "#1A73E8", now: true },
+        { time: "14:00", code: "CST131", title: "Computer Organisation", meta: "Webex · Studio", badge: "ONLINE", badgeType: "online", color: "#E37400" },
+        { time: "16:00", code: "LSP300", title: "Academic English", meta: "H24 · Seminar", badge: "1h", color: "#188038" }
       ]
     },
     tomorrow: {
-      barBadge: "Tomorrow · Wed",
+      barBadge: "Tomorrow · Thu",
       barRight: "First class",
-      barTitle: "MAT181 · Calculus I",
-      barSub: "08:00 – 10:00 · DK A · Lecture",
+      barTitle: "CPT113 · Programming Lab",
+      barSub: "08:00 – 10:00 · Lab 2 · Practical",
       barProgress: 0,
       glanceBadge: "Tomorrow",
       scheduleBadge: "Tomorrow · 4 classes",
       rows: [
-        { time: "08:00", code: "MAT181", title: "Calculus I", meta: "DK A · Lecture", badge: "First", color: "#a78bfa" },
-        { time: "11:00", code: "CPT113", title: "Programming Lab", meta: "Lab 3 · Practical", badge: "Lab", color: "#60a5fa" },
-        { time: "15:00", code: "CMT221", title: "Database Systems", meta: "Webex · Online", badge: "ONLINE", badgeType: "online", color: "#38bdf8" },
-        { time: "17:00", code: "LSP300", title: "Writing Clinic", meta: "H24 · Workshop", badge: "1h", color: "#34d399" }
+        { time: "08:00", code: "CPT113", title: "Programming Lab", meta: "Lab 2 · Practical", badge: "First", color: "#1A73E8" },
+        { time: "11:00", code: "MAT181", title: "Calculus I", meta: "DK A · Lecture", badge: "2h", color: "#188038" },
+        { time: "14:00", code: "CMT221", title: "Database Systems", meta: "DK B · Lecture", badge: "2h", color: "#D93025" },
+        { time: "16:00", code: "LSP300", title: "Writing Clinic", meta: "Webex · Online", badge: "ONLINE", badgeType: "online", color: "#5E35B1" }
       ]
     },
     exam: {
@@ -487,43 +796,36 @@
       glanceBadge: "Exam Week",
       scheduleBadge: "Exam Hub · 3 papers",
       rows: [
-        { time: "11 Feb", code: "CPT113", title: "Programming Methodology", meta: "DTSP Hall A · Main Sem · AG 70412", badge: "Seat 42", color: "#60a5fa", now: true },
-        { time: "15 Feb", code: "MAT181", title: "Calculus I", meta: "DPU Zone B · Main Sem · AG 70412", badge: "Seat 118", color: "#a78bfa" },
-        { time: "18 Feb", code: "PSY101", title: "Introductory Psychology", meta: "DKSK 1 · Minor · Auto-DND", badge: "Seat 19", color: "#34d399" }
+        { time: "11 Feb", code: "CPT113", title: "Programming Methodology", meta: "DTSP Hall A · Main Sem · AG 70412", badge: "Seat 42", color: "#1A73E8", now: true },
+        { time: "15 Feb", code: "MAT181", title: "Calculus I", meta: "DPU Zone B · Main Sem · AG 70412", badge: "Seat 118", color: "#188038" },
+        { time: "18 Feb", code: "PSY101", title: "Introductory Psychology", meta: "DKSK 1 · Minor · Auto-Silence", badge: "Seat 19", color: "#E37400" }
       ]
     },
     festive: {
       barBadge: "农历新年 · Festive",
       barRight: "Holiday",
       barTitle: "新春快乐 · Happy Lunar New Year",
-      barSub: "Public Holiday · No classes today · Auto-DND skipped",
+      barSub: "Public Holiday · No classes today · Auto-Silence paused",
       barProgress: 0,
       glanceBadge: "农历新年",
       scheduleBadge: "Festive Scene · Holiday",
       festiveBanner: {
         title: "新春快乐 · 丙午年",
-        sub: "Public holiday active — Auto-DND pauses automatically."
+        sub: "Public holiday active — reminders & Auto-Silence pause automatically."
       },
       rows: [
-        { time: "Mon", code: "MAT181", title: "Classes resume · Calculus I", meta: "08:00 · DK A · Week 11", badge: "Next", color: "#fbbf24" },
-        { time: "Mon", code: "CPT113", title: "Programming Methodology", meta: "10:00 · DK U · Lecture", badge: "2h", color: "#60a5fa" }
+        { time: "Mon", code: "CPT113", title: "Classes resume · Programming", meta: "08:00 · DK U · Week 11", badge: "Next", color: "#fbbf24" },
+        { time: "Mon", code: "MAT181", title: "Calculus I", meta: "10:00 · DK A · Lecture", badge: "2h", color: "#188038" }
       ]
     }
   };
 
   const widgetState = {
     backdrop: "scenic",
-    theme: "living-sky",
+    theme: "bamboo-ink",
     surface: "solid",
     mode: "ongoing"
   };
-
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  }
 
   function namespaceSvgIds(svgMarkup, suffix) {
     return svgMarkup
@@ -532,7 +834,7 @@
   }
 
   function renderWidgetArt() {
-    const art = WIDGET_SVG_THEMES[widgetState.theme] || WIDGET_SVG_THEMES["living-sky"];
+    const art = WIDGET_SVG_THEMES[widgetState.theme] || WIDGET_SVG_THEMES["bamboo-ink"];
     document.querySelectorAll("[data-aw-art]").forEach((node, idx) => {
       node.innerHTML = namespaceSvgIds(art.primary, `p${idx}`);
     });
@@ -544,14 +846,13 @@
   function renderWidgetContents() {
     const data = WIDGET_MODES[widgetState.mode] || WIDGET_MODES.ongoing;
 
-    // 4x1 Scenic Bar
     if (aw4x1Content) {
       aw4x1Content.textContent = "";
       const head = el("div", "aw-head");
-      const badge = el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.barBadge);
-      const right = el("span", "aw-pill", data.barRight);
-      head.append(badge, right);
-
+      head.append(
+        el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.barBadge),
+        el("span", "aw-pill", data.barRight)
+      );
       const main = el("div", "aw-bar-main");
       const copy = el("div", "aw-bar-copy");
       copy.append(
@@ -570,7 +871,6 @@
       }
     }
 
-    // 2x2 Scrollable Glance
     if (aw2x2Content) {
       aw2x2Content.textContent = "";
       const head = el("div", "aw-head");
@@ -578,7 +878,6 @@
         el("span", "aw-tt-label", "My Timetable"),
         el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.glanceBadge)
       );
-
       const scroll = el("div", "aw-scroll");
       if (data.festiveBanner) {
         const box = el("div", "aw-festive-box");
@@ -608,7 +907,6 @@
       aw2x2Content.append(head, scroll);
     }
 
-    // 4x2 Scrollable Day Schedule
     if (aw4x2Content) {
       aw4x2Content.textContent = "";
       const head = el("div", "aw-head");
@@ -616,7 +914,6 @@
         el("span", "aw-tt-label", "My Timetable · Sem 1 Week 10"),
         el("span", data.barProgress > 0 ? "aw-pill aw-pill-now" : "aw-pill", data.scheduleBadge)
       );
-
       const scroll = el("div", "aw-scroll");
       if (data.festiveBanner) {
         const box = el("div", "aw-festive-box");
@@ -661,22 +958,6 @@
     renderWidgetContents();
   }
 
-  function bindSegmented(selector, attr, onSelect) {
-    const btns = document.querySelectorAll(selector);
-    btns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = btn.getAttribute(attr);
-        if (!val) return;
-        btns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-        onSelect(val);
-      });
-    });
-  }
-
   bindSegmented("[data-widget-backdrop]", "data-widget-backdrop", (val) => {
     widgetState.backdrop = val;
     syncWidgetStage();
@@ -697,7 +978,7 @@
   syncWidgetStage();
 
   /* ==========================================================================
-     LOCK-SCREEN WALLPAPER STUDIO V2 & COMPARE SCHEDULES ("FREE TOGETHER")
+     LOCK-SCREEN WALLPAPER STUDIO & COMPARE SCHEDULES ("FREE TOGETHER")
      ========================================================================== */
   const lockscreenPhone = document.getElementById("lockscreen-phone");
   const lockscreenPoster = document.getElementById("lockscreen-poster");
@@ -709,15 +990,15 @@
   };
 
   const WP_WEEKLY_ITEMS = [
-    { code: "CPT113", time: "10:00 – 12:00", name: "Programming Methodology · DK U", color: "#60a5fa" },
-    { code: "CST131", time: "14:00 – 16:00", name: "Computer Organisation · DK F", color: "#a78bfa" },
-    { code: "LSP300", time: "16:00 – 17:00", name: "Academic English · H24", color: "#34d399" }
+    { code: "CPT113", time: "10:00 – 12:00", name: "Programming Methodology · DK U", color: "#1A73E8" },
+    { code: "CST131", time: "14:00 – 16:00", name: "Computer Organisation · DK F", color: "#E37400" },
+    { code: "LSP300", time: "16:00 – 17:00", name: "Academic English · H24", color: "#188038" }
   ];
 
   const WP_EXAM_ITEMS = [
-    { code: "CPT113", time: "11 Feb · 09:00", name: "DTSP Hall A · Seat 42 · AG 70412", color: "#60a5fa" },
-    { code: "MAT181", time: "15 Feb · 14:30", name: "DPU Zone B · Seat 118 · AG 70412", color: "#a78bfa" },
-    { code: "PSY101", time: "18 Feb · 09:00", name: "DKSK 1 · Seat 19 · Minor", color: "#34d399" }
+    { code: "CPT113", time: "11 Feb · 09:00", name: "DTSP Hall A · Seat 42 · AG 70412", color: "#1A73E8" },
+    { code: "MAT181", time: "15 Feb · 14:30", name: "DPU Zone B · Seat 118 · AG 70412", color: "#188038" },
+    { code: "PSY101", time: "18 Feb · 09:00", name: "DKSK 1 · Seat 19 · Minor", color: "#E37400" }
   ];
 
   function renderWallpaperStudio() {
@@ -728,9 +1009,9 @@
     const items = wpState.examMode ? WP_EXAM_ITEMS : WP_WEEKLY_ITEMS;
     const headingTitle = wpState.examMode ? "Exam Week Poster" : "My Timetable · Sem 1";
     const headingSub = wpState.template === "editorial"
-      ? "Editorial"
+      ? "Editorial Poster"
       : wpState.template === "compact"
-        ? "Compact"
+        ? "Compact Agenda"
         : "Scenic Glass";
 
     lockscreenPoster.textContent = "";
@@ -848,94 +1129,409 @@
   bindSegmented("[data-compare-day]", "data-compare-day", renderCompareDay);
   renderCompareDay("tue");
 
-  /* ---------------- 2D Scenic Canvas Engine (Living Sky + 5 Elevated Classics + Live Phone Pill) ---------------- */
-  let activeScenic = "living-sky";
+  /* ==========================================================================
+     2D SCENIC CANVAS ENGINE (4 New v1.10.0 Editorial Scenics + 2 Classics)
+     ========================================================================== */
+  let activeScenic = "bamboo-ink";
 
-  function lerpChannel(a, b, t) {
-    return Math.round(a + (b - a) * t);
-  }
-
-  function lerpRgb(c1, c2, t) {
-    return `rgb(${lerpChannel(c1[0], c2[0], t)}, ${lerpChannel(c1[1], c2[1], t)}, ${lerpChannel(c1[2], c2[2], t)})`;
-  }
-
-  function drawLivingSky(ctx, w, h, t) {
-    // 24-hour equatorial sky cycle compressed smoothly into an 18s ambient loop
-    const phase = ((t / 18) + 0.62) % 1;
-    const stops = [
-      { p: 0.00, top: [10, 16, 36], mid: [20, 32, 66], low: [34, 48, 86], star: 0.85 },
-      { p: 0.22, top: [46, 36, 78], mid: [138, 76, 92], low: [222, 138, 88], star: 0.2 },
-      { p: 0.45, top: [30, 92, 168], mid: [72, 142, 206], low: [152, 200, 232], star: 0.0 },
-      { p: 0.68, top: [34, 42, 82], mid: [136, 68, 92], low: [224, 132, 74], star: 0.18 },
-      { p: 0.86, top: [12, 20, 44], mid: [24, 38, 74], low: [44, 58, 98], star: 0.72 },
-      { p: 1.00, top: [10, 16, 36], mid: [20, 32, 66], low: [34, 48, 86], star: 0.85 }
-    ];
-
-    let segA = stops[0];
-    let segB = stops[1];
-    for (let i = 0; i < stops.length - 1; i++) {
-      if (phase >= stops[i].p && phase <= stops[i + 1].p) {
-        segA = stops[i];
-        segB = stops[i + 1];
-        break;
-      }
-    }
-    const localT = segB.p === segA.p ? 0 : (phase - segA.p) / (segB.p - segA.p);
-
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, lerpRgb(segA.top, segB.top, localT));
-    sky.addColorStop(0.55, lerpRgb(segA.mid, segB.mid, localT));
-    sky.addColorStop(1, lerpRgb(segA.low, segB.low, localT));
-    ctx.fillStyle = sky;
+  function drawBambooInk(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#11201c");
+    bg.addColorStop(0.36, "#1f3831");
+    bg.addColorStop(0.72, "#34564b");
+    bg.addColorStop(1, "#537568");
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Stars during dusk / night / dawn
-    const starAlpha = segA.star + (segB.star - segA.star) * localT;
-    if (starAlpha > 0.04) {
-      for (let i = 0; i < 12; i++) {
-        const sx = w * (0.07 + ((i * 29) % 86) / 100);
-        const sy = h * (0.10 + ((i * 23) % 44) / 100);
-        const twinkle = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.7);
-        ctx.fillStyle = `rgba(241, 245, 249, ${(starAlpha * (0.45 + 0.55 * twinkle)).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.05, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    // Warm rice-paper mist bloom
+    const mistBloom = ctx.createRadialGradient(w * 0.76, h * 0.24, 2, w * 0.76, h * 0.24, Math.max(w * 0.6, h * 0.75));
+    mistBloom.addColorStop(0, "rgba(243, 239, 228, 0.24)");
+    mistBloom.addColorStop(0.5, "rgba(216, 229, 220, 0.09)");
+    mistBloom.addColorStop(1, "rgba(216, 229, 220, 0)");
+    ctx.fillStyle = mistBloom;
+    ctx.fillRect(0, 0, w, h);
 
-    // Equatorial sun / moon arc
-    const isDay = phase >= 0.18 && phase <= 0.76;
-    const arcT = isDay ? (phase - 0.18) / 0.58 : ((phase + 0.24) % 1) / 0.42;
-    const orbX = w * (0.14 + arcT * 0.72);
-    const orbY = h * (0.72 - Math.sin(Math.min(1, Math.max(0, arcT)) * Math.PI) * 0.46);
-    const orbR = Math.min(h * 0.16, 13);
-
-    ctx.fillStyle = isDay ? "rgba(254, 240, 199, 0.18)" : "rgba(226, 238, 255, 0.12)";
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR * 2.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = isDay ? "rgba(254, 243, 199, 0.92)" : "rgba(241, 245, 249, 0.86)";
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Equatorial hill silhouettes
-    ctx.fillStyle = "rgba(18, 24, 42, 0.58)";
+    // Soft distant ink-wash mountain ridge
+    ctx.fillStyle = "rgba(23, 44, 38, 0.54)";
     ctx.beginPath();
     ctx.moveTo(0, h);
     ctx.lineTo(0, h * 0.74);
-    ctx.quadraticCurveTo(w * 0.28, h * 0.62, w * 0.58, h * 0.74);
-    ctx.quadraticCurveTo(w * 0.82, h * 0.66, w, h * 0.76);
+    ctx.bezierCurveTo(w * 0.26, h * 0.60, w * 0.56, h * 0.78, w, h * 0.64);
     ctx.lineTo(w, h);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "rgba(11, 15, 28, 0.86)";
+    function drawStalk(baseX, leanPx, widthPx, color, nodeColor, sway, segs) {
+      const pt = (r) => [baseX + leanPx * r + sway * r * r, h - (h * 1.04) * r];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = widthPx;
+      ctx.beginPath();
+      ctx.moveTo(baseX, h + 2);
+      for (let i = 1; i <= segs; i++) {
+        const [x, y] = pt(i / segs);
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = nodeColor;
+      ctx.lineWidth = Math.max(0.8, widthPx * 0.34);
+      for (let i = 1; i < segs; i++) {
+        const [x, y] = pt(i / segs);
+        ctx.beginPath();
+        ctx.moveTo(x - widthPx * 0.68, y);
+        ctx.lineTo(x + widthPx * 0.68, y);
+        ctx.stroke();
+
+        if (i >= 2) {
+          const dir = i % 2 === 0 ? -1 : 1;
+          const leafLen = Math.min(22, widthPx * 6);
+          ctx.fillStyle = color;
+          [0.36, 0.82].forEach((a, li) => {
+            const len = leafLen * (li === 0 ? 1 : 0.76);
+            ctx.save();
+            ctx.translate(x + dir * widthPx * 0.4, y);
+            ctx.rotate(dir * a + sway * 0.015);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(len * 0.45 * dir, -len * 0.16, len * dir, -len * 0.04);
+            ctx.quadraticCurveTo(len * 0.45 * dir, len * 0.16, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+      }
+    }
+
+    const baseUnit = Math.max(1.8, Math.min(3.2, h * 0.025));
+    const farSway = Math.sin(tau) * 2.5;
+    const midSway = Math.sin(tau + 0.8) * 3.8;
+    const nearSway = Math.sin(tau + 1.5) * 4.8;
+
+    drawStalk(w * 0.60, -w * 0.03, baseUnit * 0.8, "rgba(40, 70, 62, 0.46)", "rgba(221, 231, 223, 0.20)", farSway, 4);
+    drawStalk(w * 0.74, w * 0.02, baseUnit * 0.9, "rgba(23, 48, 42, 0.72)", "rgba(226, 235, 228, 0.28)", midSway, 5);
+
+    // Valley mist ribbon
+    ctx.fillStyle = "rgba(235, 232, 220, 0.12)";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.58 + Math.sin(tau) * 10, h * 0.72, w * 0.58, h * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawStalk(w * 0.88, w * 0.03, baseUnit * 1.45, "rgba(10, 23, 20, 0.88)", "rgba(213, 228, 218, 0.34)", nearSway, 5);
+  }
+
+  function drawRainyWindow(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
+    const phase = (t / 5) % 1;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#0a1120");
+    bg.addColorStop(0.34, "#142038");
+    bg.addColorStop(0.70, "#213250");
+    bg.addColorStop(1, "#2f4466");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm city bokeh orbs
+    const bokeh = [
+      [0.76, 0.62, 0.16, "251, 191, 36", 0.30],
+      [0.86, 0.44, 0.13, "251, 146, 60", 0.25],
+      [0.62, 0.72, 0.14, "254, 243, 199", 0.20],
+      [0.90, 0.74, 0.14, "125, 211, 252", 0.24],
+      [0.50, 0.56, 0.10, "245, 158, 11", 0.16]
+    ];
+    const shortSide = Math.min(w, h);
+    bokeh.forEach(([fx, fy, rf, rgb, alpha], i) => {
+      const cx = w * fx + Math.sin(tau + i * 1.1) * 2;
+      const cy = h * fy + Math.cos(tau + i * 0.9) * 1.4;
+      const r = Math.max(8, shortSide * rf * 1.45);
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+      grad.addColorStop(0.58, `rgba(${rgb}, ${(alpha * 0.45).toFixed(2)})`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Distant skyline
+    ctx.fillStyle = "rgba(7, 12, 24, 0.56)";
     ctx.beginPath();
     ctx.moveTo(0, h);
     ctx.lineTo(0, h * 0.84);
-    ctx.quadraticCurveTo(w * 0.36, h * 0.74, w * 0.70, h * 0.86);
-    ctx.quadraticCurveTo(w * 0.88, h * 0.80, w, h * 0.85);
+    ctx.lineTo(w * 0.16, h * 0.84);
+    ctx.lineTo(w * 0.16, h * 0.78);
+    ctx.lineTo(w * 0.30, h * 0.78);
+    ctx.lineTo(w * 0.30, h * 0.86);
+    ctx.lineTo(w * 0.56, h * 0.86);
+    ctx.lineTo(w * 0.56, h * 0.75);
+    ctx.lineTo(w * 0.74, h * 0.75);
+    ctx.lineTo(w * 0.74, h * 0.82);
+    ctx.lineTo(w * 0.85, h * 0.82);
+    ctx.lineTo(w * 0.85, h * 0.72);
+    ctx.lineTo(w, h * 0.72);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Window glass sheen
+    ctx.strokeStyle = "rgba(224, 242, 254, 0.075)";
+    ctx.lineWidth = Math.max(8, h * 0.12);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.22 + Math.sin(tau) * 4, -8);
+    ctx.quadraticCurveTo(w * 0.36, h * 0.48, w * 0.10, h + 8);
+    ctx.stroke();
+
+    // Falling angled raindrop streaks + condensation beads
+    const count = w < 140 ? 7 : 13;
+    for (let i = 0; i < count; i++) {
+      const bx = ((i * 37 + 11) % 92 + 4) / 100;
+      const by = ((i * 29 + 7) % 100) / 100;
+      const prog = (by + phase) % 1;
+      const x = w * bx - prog * w * 0.04;
+      const y = prog * (h + 22) - 11;
+      const len = (w < 140 ? 8 : 13) + (i % 3) * 3;
+      const dx = -len * 0.14;
+      ctx.strokeStyle = i % 3 === 0 ? "rgba(203, 213, 225, 0.30)" : "rgba(203, 213, 225, 0.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + dx, y + len);
+      ctx.stroke();
+
+      if (i % 2 === 0) {
+        ctx.fillStyle = "rgba(224, 242, 254, 0.38)";
+        ctx.beginPath();
+        ctx.arc(x + dx, y + len, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawMapleLeaf(ctx, cx, cy, r, angle, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.58);
+    ctx.lineTo(-r * 0.16, r * 0.26);
+    ctx.lineTo(-r * 0.72, r * 0.40);
+    ctx.lineTo(-r * 0.38, r * 0.06);
+    ctx.lineTo(-r * 0.94, -r * 0.18);
+    ctx.lineTo(-r * 0.34, -r * 0.22);
+    ctx.lineTo(-r * 0.46, -r * 0.76);
+    ctx.lineTo(-r * 0.14, -r * 0.42);
+    ctx.lineTo(0, -r);
+    ctx.lineTo(r * 0.14, -r * 0.42);
+    ctx.lineTo(r * 0.46, -r * 0.76);
+    ctx.lineTo(r * 0.34, -r * 0.22);
+    ctx.lineTo(r * 0.94, -r * 0.18);
+    ctx.lineTo(r * 0.38, r * 0.06);
+    ctx.lineTo(r * 0.72, r * 0.40);
+    ctx.lineTo(r * 0.16, r * 0.26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAutumnMaple(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#1e1028");
+    bg.addColorStop(0.35, "#471e34");
+    bg.addColorStop(0.70, "#82362e");
+    bg.addColorStop(1, "#b56035");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const glow = ctx.createRadialGradient(w * 0.68, h * 0.78, 2, w * 0.68, h * 0.78, Math.max(w * 0.62, h * 0.76));
+    glow.addColorStop(0, "rgba(253, 230, 138, 0.25)");
+    glow.addColorStop(0.48, "rgba(251, 146, 60, 0.12)");
+    glow.addColorStop(1, "rgba(251, 146, 60, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Dusk hill
+    ctx.fillStyle = "rgba(34, 14, 25, 0.72)";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.82);
+    ctx.quadraticCurveTo(w * 0.36, h * 0.72, w * 0.72, h * 0.80);
+    ctx.quadraticCurveTo(w * 0.88, h * 0.76, w, h * 0.80);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bough
+    ctx.strokeStyle = "#260f16";
+    ctx.lineWidth = Math.max(1.8, h * 0.024);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(w + 4, h * 0.10);
+    ctx.bezierCurveTo(w * 0.86, h * 0.15, w * 0.74, h * 0.26, w * 0.62, h * 0.36);
+    ctx.stroke();
+
+    const unit = Math.min(w, h) * 0.12;
+    const sway = Math.sin(tau) * 0.06;
+    const clusters = [
+      [0.92, 0.15, 1.2, 0.25, "rgba(127, 29, 29, 0.86)"],
+      [0.83, 0.22, 1.05, -0.35, "rgba(154, 52, 18, 0.88)"],
+      [0.74, 0.17, 0.92, 0.45, "rgba(185, 28, 28, 0.84)"],
+      [0.67, 0.32, 0.86, -0.22, "rgba(217, 119, 6, 0.80)"],
+      [0.89, 0.39, 0.95, 0.52, "rgba(194, 65, 12, 0.82)"]
+    ];
+    clusters.forEach(([fx, fy, sc, rot, col], i) => {
+      drawMapleLeaf(ctx, w * fx, h * fy, unit * sc, rot + sway * (i % 2 === 0 ? 1 : -1), col);
+    });
+
+    const driftColors = ["rgba(220, 38, 38, 0.65)", "rgba(234, 88, 12, 0.55)", "rgba(245, 158, 11, 0.62)"];
+    for (let i = 0; i < 6; i++) {
+      const bx = 0.22 + ((i * 31 + 13) % 68) / 100;
+      const by = 0.20 + ((i * 29 + 9) % 64) / 100;
+      const px = w * (bx + Math.sin(tau + i * 1.3) * 0.04);
+      const py = h * (by + Math.cos(tau + i * 1.1) * 0.035);
+      drawMapleLeaf(ctx, px, py, Math.max(3.2, unit * 0.38), i * 0.8 + Math.sin(tau + i) * 0.35, driftColors[i % driftColors.length]);
+    }
+  }
+
+  function drawCoastalTwilight(ctx, w, h, t) {
+    const tau = (t / 6) * 2 * Math.PI;
+    const horizonY = h * 0.56;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, "#0b1228");
+    sky.addColorStop(0.36, "#1a264c");
+    sky.addColorStop(0.66, "#473a63");
+    sky.addColorStop(1, "#a65e63");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY + 1);
+
+    // Muted-coral horizon glow
+    const glow = ctx.createRadialGradient(w * 0.70, horizonY, 2, w * 0.70, horizonY, Math.max(w * 0.58, h * 0.62));
+    glow.addColorStop(0, "rgba(253, 164, 175, 0.32)");
+    glow.addColorStop(0.45, "rgba(253, 186, 116, 0.14)");
+    glow.addColorStop(1, "rgba(253, 186, 116, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Stars
+    for (let i = 0; i < 8; i++) {
+      const sx = w * (0.08 + ((i * 41 + 13) % 84) / 100);
+      const sy = h * (0.08 + ((i * 23 + 9) % 30) / 100);
+      const tw = 0.55 + 0.45 * Math.sin(tau * 2 + i * 1.6);
+      ctx.fillStyle = `rgba(224, 231, 255, ${(0.76 * tw).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Sea base
+    const sea = ctx.createLinearGradient(0, horizonY, 0, h);
+    sea.addColorStop(0, "#2e3254");
+    sea.addColorStop(0.45, "#15213d");
+    sea.addColorStop(1, "#0a1224");
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    // Headland silhouette
+    ctx.fillStyle = "rgba(21, 28, 54, 0.84)";
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 1);
+    ctx.lineTo(0, horizonY - h * 0.03);
+    ctx.quadraticCurveTo(w * 0.18, horizonY - h * 0.06, w * 0.38, horizonY - h * 0.015);
+    ctx.lineTo(w * 0.72, horizonY - h * 0.012);
+    ctx.quadraticCurveTo(w * 0.86, horizonY - h * 0.045, w, horizonY - h * 0.02);
+    ctx.lineTo(w, horizonY + 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Horizon warm shoreline lights + gentle water reflections
+    [0.18, 0.24, 0.68, 0.74, 0.82, 0.88].forEach((fx) => {
+      ctx.fillStyle = "rgba(255, 251, 235, 0.88)";
+      ctx.beginPath();
+      ctx.arc(w * fx, horizonY - 1, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    for (let i = 0; i < 6; i++) {
+      const depth = (i + 1) / 7;
+      const sy = horizonY + (h - horizonY) * (0.10 + depth * 0.66);
+      const ax = i % 3 === 0 ? 0.21 : 0.74;
+      const sway = Math.sin(tau + i * 1.15) * 3.5;
+      const half = w * (0.03 + depth * 0.05);
+      ctx.strokeStyle = i % 2 === 0
+        ? `rgba(253, 230, 138, ${(0.40 - depth * 0.20).toFixed(2)})`
+        : `rgba(253, 164, 175, ${(0.38 - depth * 0.18).toFixed(2)})`;
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(w * ax - half + sway, sy);
+      ctx.lineTo(w * ax + half + sway, sy);
+      ctx.stroke();
+    }
+
+    // Near dark sea swell
+    ctx.fillStyle = "rgba(7, 14, 30, 0.88)";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, horizonY + (h - horizonY) * 0.68);
+    ctx.quadraticCurveTo(w * 0.34, horizonY + (h - horizonY) * 0.60 + Math.sin(tau) * 3, w * 0.68, horizonY + (h - horizonY) * 0.72);
+    ctx.quadraticCurveTo(w * 0.86, horizonY + (h - horizonY) * 0.76 - Math.sin(tau) * 3, w, horizonY + (h - horizonY) * 0.66);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawAurora(ctx, w, h, t) {
+    const tau = (t / 8) * 2 * Math.PI;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#05111d");
+    sky.addColorStop(0.55, "#0b2435");
+    sky.addColorStop(1, "#103748");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 10; i++) {
+      const sx = w * (0.07 + ((i * 23) % 86) / 100);
+      const sy = h * (0.10 + ((i * 19) % 42) / 100);
+      const a = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(tau * 2 + i));
+      ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "rgba(52, 211, 153, 0.05)");
+    grad.addColorStop(0.35, "rgba(52, 211, 153, 0.52)");
+    grad.addColorStop(0.68, "rgba(56, 189, 248, 0.45)");
+    grad.addColorStop(1, "rgba(167, 139, 250, 0.12)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.42);
+    for (let s = 0; s <= 16; s++) {
+      const rx = s / 16;
+      const y = h * 0.34 + Math.sin(rx * Math.PI * 2.4 + tau) * h * 0.11;
+      ctx.lineTo(rx * w, y);
+    }
+    for (let s = 16; s >= 0; s--) {
+      const rx = s / 16;
+      const y = h * 0.58 + Math.sin(rx * Math.PI * 2.2 + tau + 0.8) * h * 0.09;
+      ctx.lineTo(rx * w, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(6, 17, 29, 0.9)";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.78);
+    ctx.lineTo(w * 0.24, h * 0.65);
+    ctx.lineTo(w * 0.46, h * 0.76);
+    ctx.lineTo(w * 0.72, h * 0.60);
+    ctx.lineTo(w, h * 0.74);
     ctx.lineTo(w, h);
     ctx.closePath();
     ctx.fill();
@@ -998,287 +1594,33 @@
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "rgba(15, 28, 46, 0.85)";
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, h * 0.78);
-    ctx.lineTo(w * 0.20, h * 0.66);
-    ctx.lineTo(w * 0.48, h * 0.88);
-    ctx.lineTo(w * 0.60, h);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-    for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.76)";
+    for (let i = 0; i < 12; i++) {
       const speed = i % 2 === 0 ? 1 : 2;
       const fx = (((i * 0.19) + Math.sin(tau + i * 1.1) * 0.03) % 1 + 1) % 1 * w;
       const fy = (((i * 0.27) + p * speed) % 1) * (h + 8) - 4;
       ctx.beginPath();
-      ctx.arc(fx, fy, 1.1 + (i % 3) * 0.55, 0, Math.PI * 2);
+      ctx.arc(fx, fy, 1.1 + (i % 3) * 0.5, 0, Math.PI * 2);
       ctx.fill();
     }
-  }
-
-  function drawGoldenSunrise(ctx, w, h, t) {
-    const tau = (t / 6) * 2 * Math.PI;
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#281f3d");
-    sky.addColorStop(0.52, "#7b4350");
-    sky.addColorStop(1, "#ce8449");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    const sunDrift = Math.sin(tau) * 3.5;
-    const sunX = w * 0.78;
-    const sunY = h * 0.62 - sunDrift;
-    const sunR = Math.min(h * 0.22, 18);
-
-    ctx.fillStyle = "rgba(253, 230, 138, 0.14)";
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR * 2.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(252, 211, 77, 0.22)";
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR * 1.9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(254, 243, 199, 0.92)";
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(93, 50, 68, 0.78)";
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, h * 0.68);
-    ctx.quadraticCurveTo(w * 0.28, h * 0.56, w * 0.56, h * 0.70);
-    ctx.quadraticCurveTo(w * 0.78, h * 0.62, w, h * 0.72);
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(45, 27, 45, 0.92)";
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, h * 0.80);
-    ctx.quadraticCurveTo(w * 0.34, h * 0.70, w * 0.66, h * 0.82);
-    ctx.quadraticCurveTo(w * 0.86, h * 0.74, w, h * 0.80);
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawWisteria(ctx, w, h, t) {
-    const tau = (t / 6) * 2 * Math.PI;
-    const p = (t / 6) % 1;
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#1f1633");
-    bg.addColorStop(0.56, "#3b2458");
-    bg.addColorStop(1, "#6b468e");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    const beamH = 5.5;
-    ctx.fillStyle = "#23161f";
-    ctx.fillRect(0, 0, w, beamH);
-
-    const violetPalette = ["#5b21b6", "#7c3aed", "#a78bfa", "#ddd6fe", "#f3e8ff"];
-    const racemeCount = 7;
-    for (let i = 0; i < racemeCount; i++) {
-      const anchorX = w * (0.48 + (i / (racemeCount - 1)) * 0.50);
-      const sway = Math.sin(tau + i * 0.85) * 5.5;
-      const length = h * (0.42 + ((i * 3) % 4) * 0.12);
-      const steps = 8;
-      ctx.strokeStyle = "rgba(76, 29, 149, 0.55)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(anchorX, beamH);
-      ctx.lineTo(anchorX + sway, beamH + length);
-      ctx.stroke();
-
-      for (let j = 0; j < steps; j++) {
-        const ratio = j / (steps - 1);
-        const cx = anchorX + sway * ratio * ratio;
-        const cy = beamH + 3 + ratio * length;
-        const spread = (1.0 - ratio * 0.68) * 5.6;
-        const r = (1.0 - ratio * 0.42) * 4.1;
-        const colorIdx = Math.round(ratio * (violetPalette.length - 1));
-        ctx.fillStyle = violetPalette[colorIdx];
-        ctx.beginPath();
-        ctx.arc(cx - spread * 0.45, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(cx + spread * 0.45, cy, r * 0.92, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.fillStyle = "rgba(233, 213, 255, 0.76)";
-    for (let i = 0; i < 8; i++) {
-      const px = (((i * 0.21) + Math.sin(tau + i) * 0.06 + (1 - p)) % 1 + 1) % 1 * w;
-      const py = (((i * 0.29) + p) % 1) * (h + 6) - 3;
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(tau + i);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 2.6, 1.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function drawSakura(ctx, w, h, t) {
-    const tau = (t / 6) * 2 * Math.PI;
-    const p = (t / 6) % 1;
-    const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#351a2c");
-    bg.addColorStop(0.54, "#743655");
-    bg.addColorStop(1, "#be6f86");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    // Branch
-    ctx.strokeStyle = "rgba(56, 22, 34, 0.85)";
-    ctx.lineWidth = Math.max(2, h * 0.032);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(w * 1.02, h * 0.14);
-    ctx.quadraticCurveTo(w * 0.78, h * 0.24, w * 0.56, h * 0.44);
-    ctx.stroke();
-
-    // Blossom clusters
-    const clusters = [
-      [0.88, 0.18, 0.08], [0.76, 0.26, 0.07], [0.64, 0.36, 0.065], [0.94, 0.30, 0.07]
-    ];
-    clusters.forEach(([rx, ry, rr], idx) => {
-      const sway = Math.sin(tau + idx) * 2.2;
-      ctx.fillStyle = idx % 2 === 0 ? "rgba(251, 207, 232, 0.82)" : "rgba(249, 168, 212, 0.75)";
-      ctx.beginPath();
-      ctx.arc(w * rx + sway, h * ry, Math.min(w, h) * rr, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Drifting sakura petals
-    ctx.fillStyle = "rgba(253, 242, 248, 0.82)";
-    for (let i = 0; i < 12; i++) {
-      const px = (((i * 0.17) + (1 - p) * (0.6 + (i % 3) * 0.2)) % 1 + 1) % 1 * w;
-      const py = (((i * 0.23) + p + Math.sin(tau + i) * 0.05) % 1 + 1) % 1 * (h + 8) - 4;
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(tau * 1.2 + i);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 2.8, 1.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function drawAurora(ctx, w, h, t) {
-    const tau = (t / 8) * 2 * Math.PI;
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#05111d");
-    sky.addColorStop(0.55, "#0b2435");
-    sky.addColorStop(1, "#103748");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    // Twinkling polar stars
-    for (let i = 0; i < 10; i++) {
-      const sx = w * (0.07 + ((i * 23) % 86) / 100);
-      const sy = h * (0.10 + ((i * 19) % 42) / 100);
-      const a = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(tau * 2 + i));
-      ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Flowing aurora curtain
-    const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "rgba(52, 211, 153, 0.05)");
-    grad.addColorStop(0.35, "rgba(52, 211, 153, 0.52)");
-    grad.addColorStop(0.68, "rgba(56, 189, 248, 0.45)");
-    grad.addColorStop(1, "rgba(167, 139, 250, 0.12)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.42);
-    for (let s = 0; s <= 16; s++) {
-      const rx = s / 16;
-      const y = h * 0.34 + Math.sin(rx * Math.PI * 2.4 + tau) * h * 0.11;
-      ctx.lineTo(rx * w, y);
-    }
-    for (let s = 16; s >= 0; s--) {
-      const rx = s / 16;
-      const y = h * 0.58 + Math.sin(rx * Math.PI * 2.2 + tau + 0.8) * h * 0.09;
-      ctx.lineTo(rx * w, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-
-    // Horizon silhouette
-    ctx.fillStyle = "rgba(6, 17, 29, 0.9)";
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, h * 0.78);
-    ctx.lineTo(w * 0.24, h * 0.65);
-    ctx.lineTo(w * 0.46, h * 0.76);
-    ctx.lineTo(w * 0.72, h * 0.60);
-    ctx.lineTo(w, h * 0.74);
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawMoonlitNight(ctx, w, h, t) {
-    const tau = (t / 6) * 2 * Math.PI;
-    const sky = ctx.createLinearGradient(0, 0, w, h);
-    sky.addColorStop(0, "#0a1024");
-    sky.addColorStop(0.5, "#141e3e");
-    sky.addColorStop(1, "#22305a");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    for (let i = 0; i < 10; i++) {
-      const sx = w * (0.08 + ((i * 29) % 72) / 100);
-      const sy = h * (0.14 + ((i * 31) % 68) / 100);
-      const twinkle = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(tau * 2 + i * 1.5));
-      ctx.fillStyle = `rgba(226, 232, 240, ${(0.8 * twinkle).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const mx = w * 0.8;
-    const my = h * 0.4;
-    const mr = Math.min(h * 0.24, 19);
-    ctx.fillStyle = "rgba(203, 213, 225, 0.10)";
-    ctx.beginPath();
-    ctx.arc(mx, my, mr * 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
-    ctx.beginPath();
-    ctx.arc(mx, my, mr * 1.65, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f1f5f9";
-    ctx.beginPath();
-    ctx.arc(mx, my, mr, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(203, 213, 225, 0.65)";
-    ctx.beginPath();
-    ctx.arc(mx - mr * 0.3, my - mr * 0.18, mr * 0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(mx + mr * 0.26, my + mr * 0.22, mr * 0.15, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   const RENDERERS = {
-    "living-sky": drawLivingSky,
-    "snow-peak": drawSnowPeak,
-    wisteria: drawWisteria,
-    sakura: drawSakura,
+    "bamboo-ink": drawBambooInk,
+    "rainy-window": drawRainyWindow,
+    "autumn-maple": drawAutumnMaple,
+    "coastal-twilight": drawCoastalTwilight,
     aurora: drawAurora,
-    "golden-sunrise": drawGoldenSunrise,
-    "moonlit-night": drawMoonlitNight
+    "snow-peak": drawSnowPeak
+  };
+
+  const SCENIC_DISPLAY_NAMES = {
+    "bamboo-ink": "Bamboo Ink",
+    "rainy-window": "Rainy Window",
+    "autumn-maple": "Autumn Maple",
+    "coastal-twilight": "Coastal Twilight",
+    aurora: "Aurora Borealis",
+    "snow-peak": "Snow Mountain"
   };
 
   function sizeCanvas(canvas) {
@@ -1296,8 +1638,10 @@
   const scenicCanvases = Array.from(document.querySelectorAll(".scenic-canvas"));
   const phonePillCanvas = document.getElementById("phone-pill-canvas");
   const scenicCards = document.querySelectorAll("[data-scenic]");
+  const harmonySwatch = document.getElementById("harmony-swatch");
+  const harmonyValue = document.getElementById("harmony-value");
 
-  function selectScenicTheme(name) {
+  function selectScenicTheme(name, cardEl) {
     if (!RENDERERS[name]) return;
     activeScenic = name;
     scenicCards.forEach((card) => {
@@ -1307,12 +1651,21 @@
       const pill = card.querySelector(".scenic-pill-mini");
       if (pill) pill.textContent = isMatch ? "Active" : "Preview";
     });
+
+    if (cardEl && harmonySwatch && harmonyValue) {
+      const hex = cardEl.getAttribute("data-harmony") || "#4A7C6E";
+      const tone = cardEl.getAttribute("data-harmony-name") || "Harmonised";
+      const label = SCENIC_DISPLAY_NAMES[name] || name;
+      harmonySwatch.style.background = hex;
+      harmonyValue.textContent = `${label} → ${hex} (${tone})`;
+    }
+
     if (reducedMotion) renderScenicFrame(0);
   }
 
   scenicCards.forEach((card) => {
     card.addEventListener("click", () => {
-      selectScenicTheme(card.getAttribute("data-scenic"));
+      selectScenicTheme(card.getAttribute("data-scenic"), card);
     });
   });
 
@@ -1332,7 +1685,7 @@
     });
 
     if (phonePillCanvas) {
-      const renderer = RENDERERS[activeScenic] || drawLivingSky;
+      const renderer = RENDERERS[activeScenic] || drawBambooInk;
       const { width, height, dpr } = sizeCanvas(phonePillCanvas);
       if (width >= 2 && height >= 2) {
         const ctx = phonePillCanvas.getContext("2d");
@@ -1598,7 +1951,6 @@
       .trim();
   }
 
-  // Safely builds inline DOM nodes for **bold**, *italic*, and `code` with zero raw HTML injection
   function appendInlineMarkdown(parent, text) {
     const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
     let lastIndex = 0;
@@ -1668,7 +2020,7 @@
 
   function applyReleaseData(data) {
     if (!data) return;
-    const tag = data.tagName || "latest";
+    const tag = data.tagName || "v1.10.0";
     const sizeLabel = formatBytes(data.apkSizeBytes);
     const metaText = sizeLabel ? `${tag} · ${sizeLabel}` : tag;
 
@@ -1737,10 +2089,9 @@
       }
     } catch (_) {}
 
-    // 3. Final safety net so the download CTA always works
+    // 3. Final safety net so the download CTA always points to SmartTym.apk
     if (!current && downloadCta) {
       downloadCta.setAttribute("href", FALLBACK_APK_URL);
-      renderMarkdownNotes(changelogNotes, "");
     }
   }
 
