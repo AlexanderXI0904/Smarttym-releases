@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.10.2",
-  "title": "SmartTym v1.10.2",
-  "publishedAt": "2026-12-31T13:27:42Z",
+  "tagName": "v1.10.3",
+  "title": "SmartTym v1.10.3",
+  "publishedAt": "2026-12-31T14:55:57Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 110656963,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.2/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.2",
-  "notes": "- Unified all 13 festive app icons to the clean, ringless dual-radial-bloom watch-dial style\n- Upgraded Home's festive atmosphere with a top-anchored Launch-grade header backdrop across all 13 holidays that cleanly overrides Living Sky and weather on festive days (eliminating overlapping layers)\n- Retuned Living Sky's morning/daytime clear sky and weather overlays (Clear, Partly Cloudy, Overcast, Light Rain, Storm, Haze) for unmistakable clarity in Light, Dark, and Pure OLED modes\n- Added bottom navigation-bar scroll clearance to Developer Options\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 110837191,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.3/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.3",
+  "notes": "- Upgraded festive mode to a rich, full-page seamlessly animated canvas across all 13 holidays—featuring falling crystalline snow for Christmas, flowing river waves and a gliding dragon boat for Dragon Boat Festival, rising Kongming lanterns for Lantern Festival, drifting plum/osmanthus petals, flickering diyas, and more\n- Unified the new full-page animated festive backdrop seamlessly across all app tabs (Home, Timetable, Courses, Calendar/Exams, and Settings) while retiring the legacy concentric-circle background\n- Preserved crisp card readability across Light, Dark, and Pure OLED modes with smooth continuous motion when switching tabs\n- Existing users can update directly inside SmartTym."
 }
