@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.10.3",
-  "title": "SmartTym v1.10.3",
-  "publishedAt": "2026-12-31T14:55:57Z",
+  "tagName": "v1.10.4",
+  "title": "SmartTym v1.10.4",
+  "publishedAt": "2027-01-01T14:29:00Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 110837191,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.3/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.3",
-  "notes": "- Upgraded festive mode to a rich, full-page seamlessly animated canvas across all 13 holidays—featuring falling crystalline snow for Christmas, flowing river waves and a gliding dragon boat for Dragon Boat Festival, rising Kongming lanterns for Lantern Festival, drifting plum/osmanthus petals, flickering diyas, and more\n- Unified the new full-page animated festive backdrop seamlessly across all app tabs (Home, Timetable, Courses, Calendar/Exams, and Settings) while retiring the legacy concentric-circle background\n- Preserved crisp card readability across Light, Dark, and Pure OLED modes with smooth continuous motion when switching tabs\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 110853571,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.4/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.4",
+  "notes": "- Unified all week numbers, Odd/Even week parity filtering, and academic day/phase labels across Timetable, Home, widgets, reminders, and exports to use the Calendar as the single source of truth\n- Eliminated week-number drift between Calendar and Timetable across mid-semester breaks, revision weeks, and exam periods\n- Existing users can update directly inside SmartTym."
 }
