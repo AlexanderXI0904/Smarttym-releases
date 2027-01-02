@@ -1,10 +1,10 @@
 {
-  "tagName": "v1.10.4",
-  "title": "SmartTym v1.10.4",
-  "publishedAt": "2027-01-01T14:29:00Z",
+  "tagName": "v1.11.0",
+  "title": "SmartTym v1.11.0",
+  "publishedAt": "2027-01-02T15:09:57Z",
   "apkName": "SmartTym.apk",
-  "apkSizeBytes": 110853571,
-  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.10.4/SmartTym.apk",
-  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.10.4",
-  "notes": "- Unified all week numbers, Odd/Even week parity filtering, and academic day/phase labels across Timetable, Home, widgets, reminders, and exports to use the Calendar as the single source of truth\n- Eliminated week-number drift between Calendar and Timetable across mid-semester breaks, revision weeks, and exam periods\n- Existing users can update directly inside SmartTym."
+  "apkSizeBytes": 110525375,
+  "downloadUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/download/v1.11.0/SmartTym.apk",
+  "releaseUrl": "https://github.com/AlexanderXI0904/Smarttym-releases/releases/tag/v1.11.0",
+  "notes": "- Upgraded Home's **Living Sky (`实时天色`)** to a 100% offline **Astronomical Sky** featuring real lunar phases (New Moon, Crescents, Quarters, Full Moon) and 12 seasonal constellations visible from Malaysia, retiring inaccurate weather fetches and removing location permissions\n- Redesigned Calendar's **Semester List** into an editorial vertical timeline with semester progress bars, semantic phase cues, collapsible completed weeks, and compact bilingual dates\n- Unified tab top headers across all 5 tabs with smooth scroll transitions, replaced mismatched dropdowns with width-matched rounded selectors and editorial bottom sheets, and streamlined Settings from 27 rows down to 12 with a unified **Reminders & Alerts** hub and always-on Festive Midnight Greetings\n- Added poetic Chinese names for all 20 scenic backgrounds, unified empty states, decluttered Courses and Deadlines headers, and fixed evening Timetable grid bottom clearance\n- Existing users can update directly inside SmartTym."
 }
